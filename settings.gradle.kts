@@ -1,0 +1,1 @@
+rootProject.name = "ooad-internship_system"
