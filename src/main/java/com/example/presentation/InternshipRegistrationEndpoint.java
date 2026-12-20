@@ -1,11 +1,11 @@
-package com.example.controller;
+package com.example.presentation;
 
 import com.example.application.authentication.AccountPrincipal;
-import com.example.application.registration.ApplicationResult;
-import com.example.application.registration.ApplicationSelection;
-import com.example.application.registration.InternshipRegistrationService;
-import com.example.application.registration.PositionSummary;
-import com.example.application.registration.RoundDetails;
+import com.example.application.registrationmanagement.ApplicationResult;
+import com.example.application.registrationmanagement.ApplicationSelection;
+import com.example.application.registrationmanagement.InternshipRegistrationController;
+import com.example.application.registrationmanagement.PositionSummary;
+import com.example.application.registrationmanagement.RoundDetails;
 import com.example.service.filestorage.FileData;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,37 +23,37 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /// REST endpoints of the internship registration use case.
 @RestController
 @RequestMapping("/api/rounds/{roundId}")
-public class InternshipRegistrationController {
+public class InternshipRegistrationEndpoint {
 
-    private final InternshipRegistrationService registrationService;
+    private final InternshipRegistrationController registrationController;
 
-    public InternshipRegistrationController(InternshipRegistrationService registrationService) {
-        this.registrationService = registrationService;
+    public InternshipRegistrationEndpoint(InternshipRegistrationController registrationController) {
+        this.registrationController = registrationController;
     }
 
     @GetMapping
     public RoundDetails loadRound(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable Long roundId) {
-        return registrationService.loadRound(principal.id(), roundId);
+        return registrationController.loadRound(principal.accountId(), roundId);
     }
 
     @GetMapping("/positions")
     public List<PositionSummary> searchPositions(@AuthenticationPrincipal AccountPrincipal principal,
                                                  @PathVariable Long roundId,
-                                                 @RequestParam(required = false) String keyword) {
-        return registrationService.searchPositions(principal.id(), roundId, keyword);
+                                                 @RequestParam(name = "keyword", required = false) String criteria) {
+        return registrationController.searchPositions(principal.accountId(), roundId, criteria);
     }
 
     @PostMapping("/applications/prepare")
     public ApplicationResult prepareApplication(@AuthenticationPrincipal AccountPrincipal principal,
                                                 @PathVariable Long roundId,
                                                 @Valid @RequestBody ApplicationSelection selection) {
-        return registrationService.prepareApplication(principal.id(), roundId, selection);
+        return registrationController.prepareApplication(principal.accountId(), roundId, selection);
     }
 
     /// Multipart request: part `application` is the JSON selection, parts `files` are optional documents.
@@ -62,16 +62,12 @@ public class InternshipRegistrationController {
     public ApplicationResult submitApplication(@AuthenticationPrincipal AccountPrincipal principal,
                                                @PathVariable Long roundId,
                                                @Valid @RequestPart("application") ApplicationSelection selection,
-                                               @RequestPart(name = "files", required = false) List<MultipartFile> files) {
-        List<FileData> fileData = files == null ? List.of() : files.stream().map(this::toFileData).toList();
-        return registrationService.submitApplication(principal.id(), roundId, selection, fileData);
-    }
-
-    private FileData toFileData(MultipartFile file) {
-        try {
-            return new FileData(file.getOriginalFilename(), file.getContentType(), file.getBytes());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+                                               @RequestPart(name = "files", required = false) List<MultipartFile> files)
+            throws IOException {
+        List<FileData> fileData = new ArrayList<>();
+        for (MultipartFile file : files == null ? List.<MultipartFile>of() : files) {
+            fileData.add(new FileData(file.getOriginalFilename(), file.getContentType(), file.getBytes()));
         }
+        return registrationController.submitApplication(principal.accountId(), roundId, selection, fileData);
     }
 }

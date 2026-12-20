@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/// Verifies credentials, account status and role, and produces the authenticated identity.
+/// Verifies credentials and account status, and produces the authenticated identity.
 @Service
 public class AuthenticationService {
 
@@ -27,17 +27,17 @@ public class AuthenticationService {
 
     @Transactional(readOnly = true)
     public Authentication authenticate(Credentials credentials) {
-        // Same message for unknown login and wrong password, so the response does not reveal which accounts exist.
-        Account account = userDB.findByLogin(credentials.login())
-                .orElseThrow(() -> new BadCredentialsException("Invalid login or password"));
+        // Same message for unknown username and wrong password, so the response does not reveal which accounts exist.
+        Account account = userDB.findByUsername(credentials.username())
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
         if (!passwordEncoder.matches(credentials.password(), account.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid login or password");
+            throw new BadCredentialsException("Invalid username or password");
         }
-        if (account.getStatus() != Account.Status.ACTIVE) {
-            throw new DisabledException("Account is restricted");
+        if (!account.isActive()) {
+            throw new DisabledException("Account is " + account.getStatus().name().toLowerCase());
         }
 
-        var principal = new AccountPrincipal(account.getId(), account.getLogin(), account.getFullName(), account.getRole());
+        var principal = new AccountPrincipal(account.getId(), account.getUsername(), account.getRole());
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole()));
         return UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities);
     }

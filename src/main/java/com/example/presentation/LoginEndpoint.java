@@ -1,9 +1,8 @@
-package com.example.controller;
+package com.example.presentation;
 
 import com.example.application.authentication.AccountPrincipal;
-import com.example.application.authentication.AuthenticationService;
 import com.example.application.authentication.Credentials;
-import com.example.security.SessionSecurityContext;
+import com.example.application.authentication.LoginController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -18,20 +17,20 @@ import org.springframework.web.bind.annotation.RestController;
 /// REST endpoints for login and the current account; logout is handled by the security filter chain.
 @RestController
 @RequestMapping("/api/auth")
-public class LoginController {
+public class LoginEndpoint {
 
-    private final AuthenticationService authenticationService;
+    private final LoginController loginController;
     private final SessionSecurityContext sessionSecurityContext;
 
-    public LoginController(AuthenticationService authenticationService, SessionSecurityContext sessionSecurityContext) {
-        this.authenticationService = authenticationService;
+    public LoginEndpoint(LoginController loginController, SessionSecurityContext sessionSecurityContext) {
+        this.loginController = loginController;
         this.sessionSecurityContext = sessionSecurityContext;
     }
 
     @PostMapping("/login")
     public AccountPrincipal login(@Valid @RequestBody Credentials credentials,
                                   HttpServletRequest request, HttpServletResponse response) {
-        Authentication authentication = authenticationService.authenticate(credentials);
+        Authentication authentication = loginController.login(credentials);
         sessionSecurityContext.establish(request, response, authentication);
         return (AccountPrincipal) authentication.getPrincipal();
     }

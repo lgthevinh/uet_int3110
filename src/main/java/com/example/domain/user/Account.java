@@ -7,68 +7,80 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.Instant;
 
 /// Account issued to a student, supervisor or coordinator; holds the data used for authentication.
 @Entity
 public class Account {
 
-    public enum Role { STUDENT, SUPERVISOR, COORDINATOR }
-
-    public enum Status { ACTIVE, RESTRICTED }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String login;
+    @Column(nullable = false, unique = true, length = 64)
+    private String username;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 72)
     private String passwordHash;
 
-    @Column(nullable = false)
-    private String fullName;
+    @Column(nullable = false, unique = true, length = 128)
+    private String email;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role;
+    @Column(nullable = false, length = 32)
+    private AccountRole role;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 24)
+    private AccountStatus status;
+
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @UpdateTimestamp
     @Column(nullable = false)
-    private Status status;
+    private Instant updatedAt;
 
     protected Account() {
     }
 
-    public Account(String login, String passwordHash, String fullName, Role role, Status status) {
-        this.login = login;
+    public Account(String username, String passwordHash, String email, AccountRole role, AccountStatus status) {
+        this.username = username;
         this.passwordHash = passwordHash;
-        this.fullName = fullName;
+        this.email = email;
         this.role = role;
         this.status = status;
+    }
+
+    public boolean isActive() {
+        return status == AccountStatus.ACTIVE;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getLogin() {
-        return login;
+    public String getUsername() {
+        return username;
     }
 
     public String getPasswordHash() {
         return passwordHash;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getEmail() {
+        return email;
     }
 
-    public Role getRole() {
+    public AccountRole getRole() {
         return role;
     }
 
-    public Status getStatus() {
+    public AccountStatus getStatus() {
         return status;
     }
 }
