@@ -1,0 +1,90 @@
+:root {
+  --blue: #0b3fa8;
+  --blue-dark: #082c78;
+  --ink: #14171f;
+  --muted: #555b69;
+  --line: #d9dbe1;
+  --yellow: #ffd23f;
+  --red: #b3141d;
+  --green: #0c6b3f;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.55 'Be Vietnam Pro', system-ui, sans-serif; }
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
+h2 { font-size: 22px; line-height: 1.3; }
+h3 { font-size: 17px; }
+ul, ol { padding: 0; list-style: none; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 32px; }
+section, form { display: grid; gap: 16px; align-content: start; }
+
+button {
+  min-height: 44px; padding: 8px 16px; border: 1px solid var(--blue); border-radius: 6px;
+  background: #fff; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover:enabled { background: #e9effc; }
+button.primary { background: var(--blue); color: #fff; }
+button.primary:hover:enabled { background: var(--blue-dark); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+label { display: grid; gap: 6px; font-weight: 600; }
+input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #838997; border-radius: 6px; font: inherit; }
+input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+input[type=file] { padding: 8px; font-weight: 400; }
+fieldset { margin: 0; padding: 0; border: 0; }
+.modes { display: flex; gap: 24px; }
+.modes label, .check { display: flex; align-items: center; min-height: 44px; gap: 10px; font-weight: 400; }
+
+.hint { color: var(--muted); font-size: 14px; }
+.error { padding: 12px 16px; border-radius: 6px; background: #fdeaea; color: var(--red); }
+.success { padding: 24px; border-radius: 10px; background: #e2f5ea; }
+.success h2 { color: var(--green); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.login { min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr; }
+.login h1 { display: grid; align-content: end; padding: 48px; background: var(--blue); color: #fff; font-size: clamp(36px, 5.5vw, 68px); line-height: 1.05; }
+.login form { align-self: center; justify-self: center; width: min(100%, 420px); padding: 32px 24px; }
+
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px max(20px, (100vw - 1160px) / 2);
+  background: var(--blue); color: #fff;
+}
+.topbar h1 { margin-right: auto; font-size: 18px; }
+
+.rounds { display: flex; flex-wrap: wrap; gap: 8px; }
+.rounds [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.round > p { max-width: 65ch; }
+.round dl { display: flex; flex-wrap: wrap; gap: 12px 40px; }
+.round dt { color: var(--muted); font-size: 14px; }
+.round dd { font-size: 20px; font-weight: 700; }
+
+.columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.search { display: flex; gap: 8px; }
+.list li { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.list button, .chosen, .search button { flex: none; }
+.chosen { padding: 10px 0; color: var(--green); font-weight: 600; }
+
+.application { padding: 24px; border-radius: 10px; background: #f3f4f6; }
+.narrow { width: min(100%, 680px); }
+.empty { padding: 16px; border: 1px dashed #838997; border-radius: 6px; }
+.ranking { display: grid; gap: 8px; counter-reset: rank; }
+.ranking li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; counter-increment: rank; }
+.ranking li::before { content: counter(rank); flex: none; width: 32px; color: var(--blue); font-size: 24px; font-weight: 700; }
+.ranking span { flex: 1; overflow-wrap: anywhere; }
+.ranking button, .files button { flex: none; padding-inline: 12px; }
+.files { display: grid; gap: 8px; }
+.files li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.files span { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .login h1 { padding: 40px 24px 28px; }
+  .login form { align-self: start; }
+  .topbar h1 { flex-basis: 100%; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .ranking li { flex-wrap: wrap; }
+  .ranking span { flex-basis: calc(100% - 48px); }
+}

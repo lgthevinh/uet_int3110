@@ -1,6 +1,6 @@
 .gradle
 build/
-!gradle/wrapper/gradle-wrapper.jar
+!server/gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
 .kotlin
@@ -43,3 +43,7 @@ bin/
 .DS_Store
 ### File storage ###
 storage/
+
+### Client ###
+node_modules/
+dist/

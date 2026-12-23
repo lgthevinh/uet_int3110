@@ -1,45 +1,104 @@
 # Internship Management System
 
-Demo Spring Boot backend for the OOAD course project (INT3110, Group 3), implementing two use cases from the Use Case Design document:
+Demo of the OOAD course project (INT3110, Group 3) with a React client, a Spring Boot server and PostgreSQL. It implements two use cases:
 
-- **Login**: session-based authentication. Accounts are issued by the system, so there is no sign-up.
-- **Internship registration**: view a registration round, search positions, preview and submit an application with attached documents.
+- **Login**: session-based sign-in with accounts issued by the system.
+- **Internship registration**: view a round, search positions, preview and submit an application with documents, send a requested supplement, and read notifications.
 
-## Requirements
-
-- JDK 25
+Classes follow Class Design 2.2. The schema contains all tables, functions and procedures of Database Design 0.6; the application uses the part needed by these use cases.
 
 ## Run
 
+Requires JDK 25, Docker and Node.js 24.
+
 ```bash
+cd server
+docker compose up -d
 ./gradlew bootRun
 ```
 
-The server starts at `http://localhost:8080` with an in-memory H2 database. Uploaded files are stored in `./storage/`.
-
-Demo accounts (password `password123`): students `24020001`, `24020002` (cohort K69), `22020003` (K67, not eligible), `24020004` (locked); `supervisor1`; `coordinator1`. Round 1 is open for registration, round 2 is closed.
+In a second terminal:
 
 ```bash
-curl -c cookies -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
-     -d '{"username":"24020001","password":"password123"}'
-curl -b cookies 'localhost:8080/api/rounds/1/positions?keyword=alpha'
-curl -b cookies -X POST localhost:8080/api/rounds/1/applications \
-     -F 'application={"positionIds":[3,1]};type=application/json' -F files=@cv.pdf
+cd client
+npm install
+npm run dev
 ```
+
+Open `http://localhost:5173`. The client forwards `/api` to the server at `http://localhost:8080`; PostgreSQL listens at `localhost:5433`. Flyway creates the schema on the first start, and an empty database is filled with demo data. Uploaded files are stored in `server/storage/`.
+
+To start over with fresh data, run `docker compose down -v` in `server/`.
+
+## Demo data
+
+Every account uses the password `password123`.
+
+| Username | Description |
+|---|---|
+| `24020001` | Student who has not registered yet |
+| `24020002` | Student whose application needs a supplement |
+| `22020003` | Student outside the target cohorts |
+| `24020004` | Student with a locked account |
+| `supervisor1`, `coordinator1` | Staff accounts for the login use case |
+
+"Internship round 2 - 2026/2027" is open for registration and has id 1. "Internship round 1 - 2026/2027" is closed and has id 2.
+
+## API
+
+| Method and path | Operation |
+|---|---|
+| `POST /api/auth/login` | sign in |
+| `GET /api/auth/me` | current account |
+| `POST /api/auth/logout` | sign out |
+| `GET /api/student/rounds` | list published rounds |
+| `GET /api/student/rounds/{roundId}` | view a round |
+| `GET /api/student/rounds/{roundId}/positions?criteria=` | search positions |
+| `GET /api/student/rounds/{roundId}/notifications` | read notifications |
+| `POST /api/student/rounds/{roundId}/applications/preview` | check an application |
+| `POST /api/student/applications` | submit an application |
+| `POST /api/student/applications/{applicationId}/supplement` | send a supplement |
+
+Every `POST` needs the CSRF token: the server sends it in the `XSRF-TOKEN` cookie and expects it back in the `X-XSRF-TOKEN` header.
+
+```bash
+curl -c cookies localhost:8080/api/auth/me
+TOKEN=$(awk '/XSRF-TOKEN/ {print $7}' cookies)
+curl -b cookies -c cookies localhost:8080/api/auth/login -H "X-XSRF-TOKEN: $TOKEN" \
+     -H 'Content-Type: application/json' -d '{"username":"24020001","password":"password123"}'
+curl -b cookies 'localhost:8080/api/student/rounds/1/positions?criteria=alpha'
+curl -b cookies localhost:8080/api/student/applications -H "X-XSRF-TOKEN: $TOKEN" \
+     -F 'application={"roundId":1,"mode":"PREFERENCE","positionIds":[3,1]};type=application/json' \
+     -F 'files=@cv.pdf;type=application/pdf'
+```
+
+## Test
+
+```bash
+cd server
+./gradlew test
+```
+
+The tests call the REST API against a temporary PostgreSQL container.
 
 ## Project structure
 
-Packages and classes follow the Class Design document (`Class_Design_v1.docx`); entity attributes and columns follow the Database Design.
-
 ```
-src/main/java/com/example/
-├── presentation/                         REST endpoints, SecurityGateway, SessionSecurityContext, error handling
-├── application/                          AccessControl, BusinessRuleValidator
-│   ├── authentication/                   LoginController, AuthenticationService
-│   └── registrationmanagement/           InternshipRegistrationController and its DTOs
-├── domain/{user,internship,registration} entities and enumerations
-├── persistence/                          DB<T, ID> and the UserDB, InternshipManagementDB, RegistrationDB repositories
-└── service/filestorage/                  FileStorageService subsystem
+server/src/main/java/com/example/internship/
+├── controller/   endpoints and use case controllers, in authentication/ and registration/
+├── security/     sessions, access rules
+├── validation/   input and business rules
+├── service/      authentication, file storage
+├── repository/   database access
+├── entity/       tables, with enums/
+├── dto/          request and response data
+└── exception/    error handling
+
+client/src/
+├── pages/        login and registration screens
+├── components/   forms used by the pages
+└── api/          REST client and types
 ```
 
-Only the classes, attributes and operations used by the two use cases are implemented. Not included: `submitSupplement` and `listNotifications` of `InternshipRegistrationController` (they need the NotificationService subsystem), the `Company` subclass, and the `created_by` / `reviewed_by` columns that reference coordinator profiles. `SessionSecurityContext.restore()` is performed by Spring Security's `SecurityContextHolderFilter`.
+Class names follow Class Design: an `Endpoint` receives HTTP requests, a `Controller` runs the use case.
+
+The SQL scripts are in `server/src/main/resources/db/migration/`: tables in V1, functions, procedures and triggers in V2.
