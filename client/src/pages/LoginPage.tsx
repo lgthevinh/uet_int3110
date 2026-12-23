@@ -1,33 +1,31 @@
 import { useState, type FormEvent } from 'react';
-import { send } from '../api/RestClient';
 import type { Account, ProblemDetail } from '../api/types';
+import { LoginBoundary } from '../boundary/LoginBoundary';
 
 interface Props {
   initialError?: ProblemDetail;
   onLogin: (account: Account) => void;
 }
 
-export function LoginBoundary({ initialError, onLogin }: Props) {
+export function LoginPage({ initialError, onLogin }: Props) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, displayError] = useState(initialError);
   const [busy, setBusy] = useState(false);
 
-  async function requestLogin(event: FormEvent) {
+  const boundary = new LoginBoundary(onLogin, displayError);
+
+  async function signIn(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    try {
-      onLogin(await send<Account>('POST', '/auth/login', { username, password }));
-    } catch (problem) {
-      displayError(problem as ProblemDetail);
-      setBusy(false);
-    }
+    await boundary.requestLogin(username, password);
+    setBusy(false);
   }
 
   return (
     <div className="login">
       <h1>Internship registration</h1>
-      <form onSubmit={requestLogin}>
+      <form onSubmit={signIn}>
         <h2>Sign in</h2>
         <label>
           Username

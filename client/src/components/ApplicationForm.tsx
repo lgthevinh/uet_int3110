@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { FilePicker } from './FilePicker';
-import { multipart, send } from '../api/RestClient';
+import { InternshipRegistrationBoundary } from '../boundary/InternshipRegistrationBoundary';
 import { EMPTY_SELF_FOUND, SelfFoundFields } from './SelfFoundFields';
 import type {
   ApplicationPreview,
@@ -28,12 +28,9 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
   const [preview, setPreview] = useState<ApplicationPreview>();
   const [error, displayError] = useState<ProblemDetail>();
   const [busy, setBusy] = useState(false);
+  const boundary = new InternshipRegistrationBoundary(displayError);
 
-  const searchPositions = () =>
-    send<PositionSummary[]>(
-      'GET',
-      `/student/rounds/${round.roundId}/positions?criteria=${encodeURIComponent(criteria.trim())}`,
-    ).then(setPositions, displayError);
+  const searchPositions = () => boundary.searchPositions(round.roundId, criteria.trim(), setPositions);
 
   useEffect(() => {
     searchPositions();
@@ -48,11 +45,7 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
   async function run(action: () => Promise<void>) {
     setBusy(true);
     displayError(undefined);
-    try {
-      await action();
-    } catch (problem) {
-      displayError(problem as ProblemDetail);
-    }
+    await action();
     setBusy(false);
   }
 
@@ -65,23 +58,11 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
       selfFound: mode === 'SELF_FOUND' ? selfFound : null,
       note: note.trim() || null,
     };
-    run(async () =>
-      setPreview(
-        await send<ApplicationPreview>('POST', `/student/rounds/${round.roundId}/applications/preview`, selection),
-      ),
-    );
+    run(() => boundary.prepareApplication(selection, setPreview));
   }
 
   function submit() {
-    run(async () =>
-      onSubmitted(
-        await send<ApplicationResult>(
-          'POST',
-          '/student/applications',
-          multipart('application', preview!.selection, files),
-        ),
-      ),
-    );
+    run(() => boundary.submitApplication(preview!.selection, files, onSubmitted));
   }
 
   const problems = (

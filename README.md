@@ -94,11 +94,12 @@ server/src/main/java/com/example/internship/
 └── exception/    error handling
 
 client/src/
-├── pages/        login and registration screens
+├── pages/        login and registration pages
+├── boundary/     boundary class of each use case, calls the REST client
 ├── components/   forms used by the pages
 └── api/          REST client and types
 ```
 
-Class names follow Class Design: an `Endpoint` receives HTTP requests, a `Controller` runs the use case.
+Class names follow Class Design: a `Boundary` sends the user's requests and passes on the results, an `Endpoint` receives HTTP requests, a `Controller` runs the use case.
 
 The SQL scripts are in `server/src/main/resources/db/migration/`: tables in V1, functions, procedures and triggers in V2.

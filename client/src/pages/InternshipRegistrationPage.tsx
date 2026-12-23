@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { send } from '../api/RestClient';
 import type { ApplicationResult, NotificationView, ProblemDetail, RoundDetails } from '../api/types';
+import { InternshipRegistrationBoundary } from '../boundary/InternshipRegistrationBoundary';
 import { ApplicationForm } from '../components/ApplicationForm';
 import { SupplementForm } from '../components/SupplementForm';
 
@@ -14,16 +14,16 @@ const STATUS_NAMES = {
   PROCESSED: 'Processed',
 };
 
-export function InternshipRegistrationBoundary() {
+export function InternshipRegistrationPage() {
   const [rounds, setRounds] = useState<RoundDetails[]>();
   const [round, setRound] = useState<RoundDetails>();
   const [error, displayError] = useState<ProblemDetail>();
 
   useEffect(() => {
-    send<RoundDetails[]>('GET', '/student/rounds').then((found) => {
+    new InternshipRegistrationBoundary(displayError).listRounds((found) => {
       setRounds(found);
       setRound(found.find(isOpen) ?? found[0]);
-    }, displayError);
+    });
   }, []);
 
   return (
@@ -57,10 +57,7 @@ function RoundView({ round }: { round: RoundDetails }) {
   const [error, displayError] = useState<ProblemDetail>();
 
   useEffect(() => {
-    send<NotificationView[]>('GET', `/student/rounds/${round.roundId}/notifications`).then(
-      setNotifications,
-      displayError,
-    );
+    new InternshipRegistrationBoundary(displayError).listNotifications(round.roundId, setNotifications);
   }, [round]);
 
   return (

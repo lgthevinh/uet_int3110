@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { send } from './api/RestClient';
 import type { Account, ProblemDetail } from './api/types';
-import { InternshipRegistrationBoundary } from './pages/InternshipRegistrationBoundary';
-import { LoginBoundary } from './pages/LoginBoundary';
+import { InternshipRegistrationPage } from './pages/InternshipRegistrationPage';
+import { LoginPage } from './pages/LoginPage';
 
 const ROLE_NAMES = {
   ACADEMIC_SUPERVISOR: 'Academic supervisor',
@@ -30,7 +30,7 @@ export function App() {
     return null;
   }
   if (account === null) {
-    return <LoginBoundary initialError={error} onLogin={setAccount} />;
+    return <LoginPage initialError={error} onLogin={setAccount} />;
   }
   return (
     <>
@@ -45,7 +45,7 @@ export function App() {
             {error.detail}
           </p>
         )}
-        {account.role === 'STUDENT' ? <InternshipRegistrationBoundary /> : <h2>{ROLE_NAMES[account.role]}</h2>}
+        {account.role === 'STUDENT' ? <InternshipRegistrationPage /> : <h2>{ROLE_NAMES[account.role]}</h2>}
       </main>
     </>
   );

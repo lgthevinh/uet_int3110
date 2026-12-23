@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { FilePicker } from './FilePicker';
-import { multipart, send } from '../api/RestClient';
+import { InternshipRegistrationBoundary } from '../boundary/InternshipRegistrationBoundary';
 import { EMPTY_SELF_FOUND, SelfFoundFields } from './SelfFoundFields';
 import type { ApplicationResult, ProblemDetail, SupplementData } from '../api/types';
 
@@ -17,23 +17,14 @@ export function SupplementForm({ applicationId, onSubmitted, onCancel }: Props) 
   const [selfFound, setSelfFound] = useState(EMPTY_SELF_FOUND);
   const [error, displayError] = useState<ProblemDetail>();
   const [busy, setBusy] = useState(false);
+  const boundary = new InternshipRegistrationBoundary(displayError);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const data: SupplementData = { note: note.trim() || null, changes: changing ? selfFound : null };
     setBusy(true);
-    try {
-      onSubmitted(
-        await send<ApplicationResult>(
-          'POST',
-          `/student/applications/${applicationId}/supplement`,
-          multipart('data', data, files),
-        ),
-      );
-    } catch (problem) {
-      displayError(problem as ProblemDetail);
-      setBusy(false);
-    }
+    await boundary.submitSupplement(applicationId, data, files, onSubmitted);
+    setBusy(false);
   }
 
   return (
