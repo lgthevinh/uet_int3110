@@ -23,8 +23,13 @@ export function SupplementForm({ applicationId, onSubmitted, onCancel }: Props) 
     const data: SupplementData = { note: note.trim() || null, changes: changing ? selfFound : null };
     setBusy(true);
     try {
-      onSubmitted(await send<ApplicationResult>('POST', `/student/applications/${applicationId}/supplement`,
-        multipart('data', data, files)));
+      onSubmitted(
+        await send<ApplicationResult>(
+          'POST',
+          `/student/applications/${applicationId}/supplement`,
+          multipart('data', data, files),
+        ),
+      );
     } catch (problem) {
       displayError(problem as ProblemDetail);
       setBusy(false);
@@ -44,10 +49,18 @@ export function SupplementForm({ applicationId, onSubmitted, onCancel }: Props) 
         Change organization
       </label>
       {changing && <SelfFoundFields value={selfFound} onChange={setSelfFound} />}
-      {error && <p className="error" role="alert">{error.detail}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error.detail}
+        </p>
+      )}
       <div className="actions">
-        <button className="primary" disabled={busy}>Send</button>
-        <button type="button" onClick={onCancel} disabled={busy}>Cancel</button>
+        <button className="primary" disabled={busy}>
+          Send
+        </button>
+        <button type="button" onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
       </div>
     </form>
   );

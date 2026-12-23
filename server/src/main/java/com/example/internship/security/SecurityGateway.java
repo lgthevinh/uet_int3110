@@ -40,28 +40,37 @@ import java.io.IOException;
 class SecurityGateway {
 
     @Bean
-    SecurityFilterChain filter(HttpSecurity http, LoginController loginController,
-                               SessionSecurityContext sessionSecurityContext, InputValidator inputValidator,
-                               JsonMapper jsonMapper,
-                               @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver)
-            throws Exception {
+    SecurityFilterChain filter(
+        HttpSecurity http,
+        LoginController loginController,
+        SessionSecurityContext sessionSecurityContext,
+        InputValidator inputValidator,
+        JsonMapper jsonMapper,
+        @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver
+    ) throws Exception {
         // Not a bean, otherwise the servlet container would also register it outside this chain.
-        var sessionFilter = new SessionFilter(loginController, sessionSecurityContext, inputValidator, jsonMapper,
-                exceptionResolver);
+        var sessionFilter = new SessionFilter(
+            loginController,
+            sessionSecurityContext,
+            inputValidator,
+            jsonMapper,
+            exceptionResolver
+        );
         return http
-                // The client reads the token from the XSRF-TOKEN cookie and returns it in the X-XSRF-TOKEN header.
-                .csrf(CsrfConfigurer::spa)
-                .securityContext(AbstractHttpConfigurer::disable)
-                .addFilterBefore(sessionFilter, LogoutFilter.class)
-                .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/api/student/**").hasRole("STUDENT")
-                        .anyRequest().authenticated())
-                .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .logout(logout -> logout
-                        .logoutUrl("/api/auth/logout")
-                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()))
-                .build();
+            // The client reads the token from the XSRF-TOKEN cookie and returns it in the X-XSRF-TOKEN header.
+            .csrf(CsrfConfigurer::spa)
+            .securityContext(AbstractHttpConfigurer::disable)
+            .addFilterBefore(sessionFilter, LogoutFilter.class)
+            .authorizeHttpRequests(requests ->
+                requests.requestMatchers("/api/student/**").hasRole("STUDENT").anyRequest().authenticated()
+            )
+            .exceptionHandling(exceptions ->
+                exceptions.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            )
+            .logout(logout ->
+                logout.logoutUrl("/api/auth/logout").logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler())
+            )
+            .build();
     }
 
     @Bean
@@ -73,8 +82,10 @@ class SecurityGateway {
     @RequiredArgsConstructor
     static class SessionFilter extends OncePerRequestFilter {
 
-        private static final RequestMatcher LOGIN =
-                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/auth/login");
+        private static final RequestMatcher LOGIN = PathPatternRequestMatcher.withDefaults().matcher(
+            HttpMethod.POST,
+            "/api/auth/login"
+        );
 
         private final LoginController loginController;
         private final SessionSecurityContext sessionSecurityContext;
@@ -84,13 +95,15 @@ class SecurityGateway {
 
         @Override
         protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-                throws ServletException, IOException {
+            throws ServletException, IOException
+        {
             if (LOGIN.matches(request)) {
                 login(request, response);
                 return;
             }
-            sessionSecurityContext.restore(request).ifPresent(authentication ->
-                    SecurityContextHolder.setContext(new SecurityContextImpl(authentication)));
+            sessionSecurityContext
+                .restore(request)
+                .ifPresent(authentication -> SecurityContextHolder.setContext(new SecurityContextImpl(authentication)));
             try {
                 chain.doFilter(request, response);
             } finally {

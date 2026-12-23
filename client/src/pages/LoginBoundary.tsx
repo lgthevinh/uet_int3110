@@ -31,16 +31,32 @@ export function LoginBoundary({ initialError, onLogin }: Props) {
         <h2>Sign in</h2>
         <label>
           Username
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username"
-                 autoFocus required />
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            autoFocus
+            required
+          />
         </label>
         <label>
           Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                 autoComplete="current-password" required />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
         </label>
-        {error && <p className="error" role="alert">{error.detail}</p>}
-        <button className="primary" disabled={busy}>Sign in</button>
+        {error && (
+          <p className="error" role="alert">
+            {error.detail}
+          </p>
+        )}
+        <button className="primary" disabled={busy}>
+          Sign in
+        </button>
       </form>
     </div>
   );

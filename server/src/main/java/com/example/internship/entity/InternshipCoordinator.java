@@ -31,8 +31,13 @@ public class InternshipCoordinator {
     @Column(insertable = false, updatable = false)
     private Instant updatedAt;
 
-    public InternshipCoordinator(Account account, String coordinatorCode, String fullName, String officeUnit,
-                                 String phone) {
+    public InternshipCoordinator(
+        Account account,
+        String coordinatorCode,
+        String fullName,
+        String officeUnit,
+        String phone
+    ) {
         this.account = account;
         this.coordinatorCode = coordinatorCode;
         this.fullName = fullName;

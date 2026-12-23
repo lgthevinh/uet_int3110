@@ -15,8 +15,14 @@ public class Company extends HostOrganization {
 
     private String taxCode;
 
-    public Company(String orgCode, String orgName, String address, String contactInfo, boolean verified,
-                   String taxCode) {
+    public Company(
+        String orgCode,
+        String orgName,
+        String address,
+        String contactInfo,
+        boolean verified,
+        String taxCode
+    ) {
         super(orgCode, orgName, OrgType.COMPANY, address, contactInfo, verified);
         this.taxCode = taxCode;
     }

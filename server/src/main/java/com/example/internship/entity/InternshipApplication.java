@@ -76,8 +76,13 @@ public class InternshipApplication {
     @OrderBy("id")
     private List<ApplicationAttachment> attachments = new ArrayList<>();
 
-    public InternshipApplication(Student student, InternshipRound round, RegistrationMode mode,
-                                 SelfFoundData selfFound, String note) {
+    public InternshipApplication(
+        Student student,
+        InternshipRound round,
+        RegistrationMode mode,
+        SelfFoundData selfFound,
+        String note
+    ) {
         this.applicationCode = student.getStudentCode() + "-" + round.getId();
         this.student = student;
         this.round = round;

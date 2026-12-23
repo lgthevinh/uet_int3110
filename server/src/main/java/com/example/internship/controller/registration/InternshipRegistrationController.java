@@ -23,8 +23,8 @@ import com.example.internship.repository.InternshipManagementDB;
 import com.example.internship.repository.InternshipRecordDB;
 import com.example.internship.repository.RegistrationDB;
 import com.example.internship.repository.UserDB;
-import com.example.internship.security.AccessControl.Action;
 import com.example.internship.security.AccessControl;
+import com.example.internship.security.AccessControl.Action;
 import com.example.internship.service.FileTransaction;
 import com.example.internship.validation.BusinessRuleValidator;
 import lombok.RequiredArgsConstructor;
@@ -52,10 +52,12 @@ public class InternshipRegistrationController {
     @Transactional(readOnly = true)
     public List<RoundDetails> listRounds(Long accountId) {
         Account account = userDB.findById(accountId).orElseThrow();
-        return internshipManagementDB.listRounds().stream()
-                .filter(round -> accessControl.authorize(account, Action.VIEW_ROUND, round))
-                .map(round -> detailsOf(round, accountId))
-                .toList();
+        return internshipManagementDB
+            .listRounds()
+            .stream()
+            .filter(round -> accessControl.authorize(account, Action.VIEW_ROUND, round))
+            .map(round -> detailsOf(round, accountId))
+            .toList();
     }
 
     @Transactional(readOnly = true)
@@ -69,11 +71,19 @@ public class InternshipRegistrationController {
     @Transactional(readOnly = true)
     public List<PositionSummary> searchPositions(Long accountId, Long roundId, String criteria) {
         accessControl.require(accountId, Action.VIEW_ROUND, findRound(roundId));
-        return internshipManagementDB.listPositions(roundId, criteria).stream()
-                .filter(InternshipPosition::isPublished)
-                .map(position -> PositionSummary.from(position, internshipManagementDB.getRemainingCapacity(
-                        new QuotaKey(roundId, position.getHostOrg().getId(), position.getId())).orElse(null)))
-                .toList();
+        return internshipManagementDB
+            .listPositions(roundId, criteria)
+            .stream()
+            .filter(InternshipPosition::isPublished)
+            .map(position ->
+                PositionSummary.from(
+                    position,
+                    internshipManagementDB
+                        .getRemainingCapacity(new QuotaKey(roundId, position.getHostOrg().getId(), position.getId()))
+                        .orElse(null)
+                )
+            )
+            .toList();
     }
 
     /// Checks a selection without saving anything.
@@ -90,8 +100,7 @@ public class InternshipRegistrationController {
         }
     }
 
-    public ApplicationResult submitApplication(Long accountId, ApplicationSelection application,
-                                               List<FileData> files) {
+    public ApplicationResult submitApplication(Long accountId, ApplicationSelection application, List<FileData> files) {
         files.forEach(businessRuleValidator::validateAttachment);
         return transaction.execute(files, stored -> {
             Instant now = Instant.now();
@@ -104,20 +113,30 @@ public class InternshipRegistrationController {
         });
     }
 
-    public ApplicationResult submitSupplement(Long accountId, Long applicationId, SupplementData data,
-                                              List<FileData> files) {
+    public ApplicationResult submitSupplement(
+        Long accountId,
+        Long applicationId,
+        SupplementData data,
+        List<FileData> files
+    ) {
         files.forEach(businessRuleValidator::validateAttachment);
         if (files.isEmpty() && data.changes() == null && (data.note() == null || data.note().isBlank())) {
             throw new BusinessRuleException("The supplement is empty");
         }
         return transaction.execute(files, stored -> {
             Instant now = Instant.now();
-            InternshipApplication application = registrationDB.lockApplication(applicationId)
-                    .orElseThrow(() -> new NoSuchElementException("Application not found"));
+            InternshipApplication application = registrationDB
+                .lockApplication(applicationId)
+                .orElseThrow(() -> new NoSuchElementException("Application not found"));
             accessControl.require(accountId, Action.SUBMIT_SUPPLEMENT, application);
-            businessRuleValidator.checkDeadline(internshipManagementDB.findEffectiveDeadline(
-                    application.getRound().getId(), application.getStudent().getId(),
-                    DeadlineOperation.APP_SUPPLEMENT), now);
+            businessRuleValidator.checkDeadline(
+                internshipManagementDB.findEffectiveDeadline(
+                    application.getRound().getId(),
+                    application.getStudent().getId(),
+                    DeadlineOperation.APP_SUPPLEMENT
+                ),
+                now
+            );
             application.submitSupplement(data, now);
             stored.forEach(metadata -> application.addAttachment(new ApplicationAttachment(metadata, now)));
             Long recordId = internshipRecordDB.ensureRecord(applicationId);
@@ -129,15 +148,18 @@ public class InternshipRegistrationController {
     @Transactional(readOnly = true)
     public List<NotificationView> listNotifications(Long accountId, Long roundId) {
         Account account = accessControl.require(accountId, Action.VIEW_NOTIFICATIONS, findRound(roundId));
-        return internshipManagementDB.findByAccount(account).stream()
-                .filter(notification -> notification.getRound().getId().equals(roundId))
-                .map(NotificationView::from)
-                .toList();
+        return internshipManagementDB
+            .findByAccount(account)
+            .stream()
+            .filter(notification -> notification.getRound().getId().equals(roundId))
+            .map(NotificationView::from)
+            .toList();
     }
 
     private RoundDetails detailsOf(InternshipRound round, Long accountId) {
-        Instant deadline = internshipManagementDB.findEffectiveDeadline(round.getId(),
-                findStudent(accountId).getId(), DeadlineOperation.REGISTRATION).orElse(null);
+        Instant deadline = internshipManagementDB
+            .findEffectiveDeadline(round.getId(), findStudent(accountId).getId(), DeadlineOperation.REGISTRATION)
+            .orElse(null);
         return RoundDetails.from(round, findPlan(round.getId()), deadline);
     }
 
@@ -149,8 +171,14 @@ public class InternshipRegistrationController {
         if (now.isBefore(findPlan(round.getId()).getRegistrationOpenAt())) {
             throw new BusinessRuleException("Registration has not opened yet");
         }
-        businessRuleValidator.checkDeadline(internshipManagementDB.findEffectiveDeadline(round.getId(),
-                student.getId(), DeadlineOperation.REGISTRATION), now);
+        businessRuleValidator.checkDeadline(
+            internshipManagementDB.findEffectiveDeadline(
+                round.getId(),
+                student.getId(),
+                DeadlineOperation.REGISTRATION
+            ),
+            now
+        );
         if (registrationDB.findByStudentAndRound(student.getId(), round.getId()).isPresent()) {
             throw new BusinessRuleException("You have already registered for this round");
         }
@@ -158,30 +186,41 @@ public class InternshipRegistrationController {
         if (selection.mode() == RegistrationMode.SELF_FOUND && selection.selfFound() == null) {
             throw new BusinessRuleException("The self-found organization is required");
         }
-        var application = new InternshipApplication(student, round, selection.mode(),
-                selection.mode() == RegistrationMode.SELF_FOUND ? selection.selfFound() : null, selection.note());
+        var application = new InternshipApplication(
+            student,
+            round,
+            selection.mode(),
+            selection.mode() == RegistrationMode.SELF_FOUND ? selection.selfFound() : null,
+            selection.note()
+        );
         int priority = 1;
         for (Long positionId : selection.positionIds() == null ? List.<Long>of() : selection.positionIds()) {
-            application.addPreference(internshipManagementDB.findPosition(positionId)
+            application.addPreference(
+                internshipManagementDB
+                    .findPosition(positionId)
                     .orElseThrow(() -> new BusinessRuleException("Position " + positionId + " does not exist")),
-                    priority++);
+                priority++
+            );
         }
         businessRuleValidator.validate(application);
         return application;
     }
 
     private Student findStudent(Long accountId) {
-        return userDB.findStudentByAccount(accountId)
-                .orElseThrow(() -> new NoSuchElementException("Student profile not found"));
+        return userDB
+            .findStudentByAccount(accountId)
+            .orElseThrow(() -> new NoSuchElementException("Student profile not found"));
     }
 
     private InternshipRound findRound(Long roundId) {
-        return internshipManagementDB.findRound(roundId)
-                .orElseThrow(() -> new NoSuchElementException("Round not found"));
+        return internshipManagementDB
+            .findRound(roundId)
+            .orElseThrow(() -> new NoSuchElementException("Round not found"));
     }
 
     private InternshipPlan findPlan(Long roundId) {
-        return internshipManagementDB.findPublishedPlan(roundId)
-                .orElseThrow(() -> new NoSuchElementException("The round has no published plan"));
+        return internshipManagementDB
+            .findPublishedPlan(roundId)
+            .orElseThrow(() -> new NoSuchElementException("The round has no published plan"));
     }
 }

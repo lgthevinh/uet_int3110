@@ -16,8 +16,12 @@ import java.util.Set;
 @Component
 public class BusinessRuleValidator {
 
-    private static final Set<String> ATTACHMENT_TYPES = Set.of("application/pdf", "image/png", "image/jpeg",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    private static final Set<String> ATTACHMENT_TYPES = Set.of(
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
 
     /// Registration rules: open round, target cohort, registration mode and preferences.
     public void validate(InternshipApplication application) {
@@ -32,21 +36,26 @@ public class BusinessRuleValidator {
             return;
         }
         check(!preferences.isEmpty(), "At least one preference is required");
-        check(round.getMaxPreferences() == null || preferences.size() <= round.getMaxPreferences(),
-                "At most " + round.getMaxPreferences() + " preferences are allowed");
-        check(preferences.stream().map(InternshipPreference::getPosition).distinct().count() == preferences.size(),
-                "A position can be chosen only once");
+        check(
+            round.getMaxPreferences() == null || preferences.size() <= round.getMaxPreferences(),
+            "At most " + round.getMaxPreferences() + " preferences are allowed"
+        );
+        check(
+            preferences.stream().map(InternshipPreference::getPosition).distinct().count() == preferences.size(),
+            "A position can be chosen only once"
+        );
         for (InternshipPreference preference : preferences) {
             InternshipPosition position = preference.getPosition();
-            check(position.isPublished() && position.getRound().getId().equals(round.getId()),
-                    "Position " + position.getId() + " is not available in this round");
+            check(
+                position.isPublished() && position.getRound().getId().equals(round.getId()),
+                "Position " + position.getId() + " is not available in this round"
+            );
         }
     }
 
     public void validateAttachment(FileData file) {
         check(file.content().length > 0, "File '" + file.originalName() + "' is empty");
-        check(ATTACHMENT_TYPES.contains(file.contentType()),
-                "Attachments must be PDF, DOCX, PNG or JPEG files");
+        check(ATTACHMENT_TYPES.contains(file.contentType()), "Attachments must be PDF, DOCX, PNG or JPEG files");
     }
 
     /// Rejects an operation without a deadline or after it.

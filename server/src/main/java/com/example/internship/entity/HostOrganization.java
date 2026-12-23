@@ -37,8 +37,14 @@ public class HostOrganization {
     @Column(insertable = false, updatable = false)
     private Instant updatedAt;
 
-    public HostOrganization(String orgCode, String orgName, OrgType orgType, String address, String contactInfo,
-                            boolean verified) {
+    public HostOrganization(
+        String orgCode,
+        String orgName,
+        OrgType orgType,
+        String address,
+        String contactInfo,
+        boolean verified
+    ) {
         this.orgCode = orgCode;
         this.orgName = orgName;
         this.orgType = orgType;

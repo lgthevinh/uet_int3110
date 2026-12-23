@@ -49,9 +49,16 @@ public class InternshipPlan {
         this.planCode = planCode;
     }
 
-    public void configure(String title, String content, Integer minDurationWeeks, Instant registrationOpenAt,
-                          Instant registrationDeadline, Instant supplementDeadline, Instant reportDeadline,
-                          Instant gradingDeadline) {
+    public void configure(
+        String title,
+        String content,
+        Integer minDurationWeeks,
+        Instant registrationOpenAt,
+        Instant registrationDeadline,
+        Instant supplementDeadline,
+        Instant reportDeadline,
+        Instant gradingDeadline
+    ) {
         this.title = title;
         this.content = content;
         this.minDurationWeeks = minDurationWeeks;

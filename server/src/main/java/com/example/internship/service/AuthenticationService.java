@@ -27,8 +27,9 @@ public class AuthenticationService {
     @Transactional(readOnly = true)
     public Authentication authenticate(Credentials credentials) {
         // Same message for unknown username and wrong password, so the response does not reveal which accounts exist.
-        Account account = userDB.findByLogin(credentials.username())
-                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+        Account account = userDB
+            .findByLogin(credentials.username())
+            .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
         if (!passwordEncoder.matches(credentials.password(), account.getPasswordHash())) {
             throw new BadCredentialsException("Invalid username or password");
         }

@@ -56,8 +56,14 @@ public class InternshipPosition {
         this.capacity = capacity;
     }
 
-    public void describe(String title, String domainField, String workLocation, String jobDescription,
-                         String requirements, String contactDetail) {
+    public void describe(
+        String title,
+        String domainField,
+        String workLocation,
+        String jobDescription,
+        String requirements,
+        String contactDetail
+    ) {
         this.title = title;
         this.domainField = domainField;
         this.workLocation = workLocation;

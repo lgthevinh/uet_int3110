@@ -27,25 +27,39 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler({BusinessRuleException.class, IllegalArgumentException.class})
+    @ExceptionHandler({ BusinessRuleException.class, IllegalArgumentException.class })
     ProblemDetail handleRejected(RuntimeException e) {
         return problem(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler
     ProblemDetail handleInvalidInput(ConstraintViolationException e) {
-        return problem(HttpStatus.BAD_REQUEST, e.getConstraintViolations().stream()
+        return problem(
+            HttpStatus.BAD_REQUEST,
+            e
+                .getConstraintViolations()
+                .stream()
                 .map(violation -> violation.getPropertyPath() + " " + violation.getMessage())
-                .sorted().collect(Collectors.joining(", ")));
+                .sorted()
+                .collect(Collectors.joining(", "))
+        );
     }
 
     @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e,
-                                                                  HttpHeaders headers, HttpStatusCode status,
-                                                                  WebRequest request) {
-        e.getBody().setDetail(e.getFieldErrors().stream()
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+        MethodArgumentNotValidException e,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        e.getBody().setDetail(
+            e
+                .getFieldErrors()
+                .stream()
                 .map(error -> error.getField() + " " + error.getDefaultMessage())
-                .sorted().collect(Collectors.joining(", ")));
+                .sorted()
+                .collect(Collectors.joining(", "))
+        );
         return super.handleMethodArgumentNotValid(e, headers, status, request);
     }
 
@@ -54,7 +68,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
-    @ExceptionHandler({AccessDeniedException.class, DisabledException.class})
+    @ExceptionHandler({ AccessDeniedException.class, DisabledException.class })
     ProblemDetail handleForbidden(RuntimeException e) {
         log.warn("Access denied: {}", e.getMessage());
         return problem(HttpStatus.FORBIDDEN, e.getMessage());
@@ -71,7 +85,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "The request conflicts with existing data");
     }
 
-    @ExceptionHandler({IOException.class, UncheckedIOException.class})
+    @ExceptionHandler({ IOException.class, UncheckedIOException.class })
     ProblemDetail handleStorageFailure(Exception e) {
         log.error("File storage failed", e);
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "File storage is temporarily unavailable");

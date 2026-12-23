@@ -1,5 +1,4 @@
 package com.example.internship.dto;
 
 /// Description of a stored file, including the key used to read or delete it.
-public record FileMetadata(String storageKey, String originalName, String contentType, long size) {
-}
+public record FileMetadata(String storageKey, String originalName, String contentType, long size) {}

@@ -28,7 +28,11 @@ export function InternshipRegistrationBoundary() {
 
   return (
     <>
-      {error && <p className="error" role="alert">{error.detail}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error.detail}
+        </p>
+      )}
       {rounds?.length === 0 && <p>No internship rounds</p>}
       {round && (
         <>
@@ -53,8 +57,10 @@ function RoundView({ round }: { round: RoundDetails }) {
   const [error, displayError] = useState<ProblemDetail>();
 
   useEffect(() => {
-    send<NotificationView[]>('GET', `/student/rounds/${round.roundId}/notifications`)
-      .then(setNotifications, displayError);
+    send<NotificationView[]>('GET', `/student/rounds/${round.roundId}/notifications`).then(
+      setNotifications,
+      displayError,
+    );
   }, [round]);
 
   return (
@@ -75,7 +81,11 @@ function RoundView({ round }: { round: RoundDetails }) {
         </dl>
       </section>
 
-      {error && <p className="error" role="alert">{error.detail}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error.detail}
+        </p>
+      )}
       {result && (
         <section className="success" role="status">
           <h2>Application received</h2>
@@ -105,12 +115,16 @@ function RoundView({ round }: { round: RoundDetails }) {
         </section>
       )}
 
-      {!result && (supplementFor !== undefined ? (
-        <SupplementForm applicationId={supplementFor} onSubmitted={displayResult}
-                        onCancel={() => setSupplementFor(undefined)} />
-      ) : (
-        <ApplicationForm round={round} open={isOpen(round)} onSubmitted={displayResult} />
-      ))}
+      {!result &&
+        (supplementFor !== undefined ? (
+          <SupplementForm
+            applicationId={supplementFor}
+            onSubmitted={displayResult}
+            onCancel={() => setSupplementFor(undefined)}
+          />
+        ) : (
+          <ApplicationForm round={round} open={isOpen(round)} onSubmitted={displayResult} />
+        ))}
     </>
   );
 }

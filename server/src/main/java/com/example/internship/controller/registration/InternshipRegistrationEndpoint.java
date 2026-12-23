@@ -48,40 +48,53 @@ class InternshipRegistrationEndpoint {
     }
 
     @GetMapping("/rounds/{roundId}/positions")
-    List<PositionSummary> searchPositions(@AuthenticationPrincipal AccountPrincipal principal,
-                                          @PathVariable Long roundId,
-                                          @RequestParam(defaultValue = "") String criteria) {
+    List<PositionSummary> searchPositions(
+        @AuthenticationPrincipal AccountPrincipal principal,
+        @PathVariable Long roundId,
+        @RequestParam(defaultValue = "") String criteria
+    ) {
         return controller.searchPositions(principal.accountId(), roundId, criteria);
     }
 
     @GetMapping("/rounds/{roundId}/notifications")
-    List<NotificationView> listNotifications(@AuthenticationPrincipal AccountPrincipal principal,
-                                             @PathVariable Long roundId) {
+    List<NotificationView> listNotifications(
+        @AuthenticationPrincipal AccountPrincipal principal,
+        @PathVariable Long roundId
+    ) {
         return controller.listNotifications(principal.accountId(), roundId);
     }
 
     @PostMapping("/rounds/{roundId}/applications/preview")
-    ApplicationPreview prepareApplication(@AuthenticationPrincipal AccountPrincipal principal,
-                                          @PathVariable Long roundId,
-                                          @Valid @RequestBody ApplicationSelection selection) {
+    ApplicationPreview prepareApplication(
+        @AuthenticationPrincipal AccountPrincipal principal,
+        @PathVariable Long roundId,
+        @Valid @RequestBody ApplicationSelection selection
+    ) {
         return controller.prepareApplication(principal.accountId(), roundId, selection);
     }
 
     @PostMapping(path = "/applications", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    ApplicationResult submitApplication(@AuthenticationPrincipal AccountPrincipal principal,
-                                        @Valid @RequestPart ApplicationSelection application,
-                                        @RequestPart(required = false) List<MultipartFile> files)
-            throws IOException {
+    ApplicationResult submitApplication(
+        @AuthenticationPrincipal AccountPrincipal principal,
+        @Valid @RequestPart ApplicationSelection application,
+        @RequestPart(required = false) List<MultipartFile> files
+    ) throws IOException {
         return controller.submitApplication(principal.accountId(), application, inputValidator.toFileData(files));
     }
 
     @PostMapping(path = "/applications/{applicationId}/supplement", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    ApplicationResult submitSupplement(@AuthenticationPrincipal AccountPrincipal principal,
-                                       @PathVariable Long applicationId, @Valid @RequestPart SupplementData data,
-                                       @RequestPart(required = false) List<MultipartFile> files)
-            throws IOException {
-        return controller.submitSupplement(principal.accountId(), applicationId, data,
-                inputValidator.toFileData(files));
+    ApplicationResult submitSupplement(
+        @AuthenticationPrincipal AccountPrincipal principal,
+        @PathVariable Long applicationId,
+        @Valid @RequestPart SupplementData data,
+        @RequestPart(required = false) List<MultipartFile> files
+    ) throws IOException {
+        return controller.submitSupplement(
+            principal.accountId(),
+            applicationId,
+            data,
+            inputValidator.toFileData(files)
+        );
     }
 }

@@ -13,9 +13,16 @@ class LoginTest extends ApiTest {
 
     @Test
     void everyRoleCanSignIn() {
-        Map.of("24020001", "STUDENT", "supervisor1", "ACADEMIC_SUPERVISOR", "coordinator1", "INTERNSHIP_COORDINATOR")
-                .forEach((username, role) ->
-                        assertThat(signIn(username).get("/api/auth/me").expect(200).text("role")).isEqualTo(role));
+        Map.of(
+            "24020001",
+            "STUDENT",
+            "supervisor1",
+            "ACADEMIC_SUPERVISOR",
+            "coordinator1",
+            "INTERNSHIP_COORDINATOR"
+        ).forEach((username, role) ->
+            assertThat(signIn(username).get("/api/auth/me").expect(200).text("role")).isEqualTo(role)
+        );
     }
 
     @Test
@@ -29,8 +36,11 @@ class LoginTest extends ApiTest {
 
     @Test
     void requestsWithoutACsrfTokenAreRejected() {
-        perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"24020001\",\"password\":\"password123\"}")).expect(403);
+        perform(
+            post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"24020001\",\"password\":\"password123\"}")
+        ).expect(403);
     }
 
     @Test

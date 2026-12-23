@@ -14,14 +14,18 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AccessControl {
 
-    public enum Action { VIEW_ROUND, VIEW_NOTIFICATIONS, SUBMIT_APPLICATION, SUBMIT_SUPPLEMENT }
+    public enum Action {
+        VIEW_ROUND,
+        VIEW_NOTIFICATIONS,
+        SUBMIT_APPLICATION,
+        SUBMIT_SUPPLEMENT
+    }
 
     private final UserDB userDB;
 
     /// Returns the account if it may perform the action; otherwise throws [AccessDeniedException].
     public Account require(Long accountId, Action action, Object resource) {
-        Account account = userDB.findById(accountId)
-                .orElseThrow(() -> new AccessDeniedException("Account not found"));
+        Account account = userDB.findById(accountId).orElseThrow(() -> new AccessDeniedException("Account not found"));
         if (!authorize(account, action, resource)) {
             throw new AccessDeniedException("Not allowed: " + action);
         }

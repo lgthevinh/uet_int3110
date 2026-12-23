@@ -23,8 +23,11 @@ public class FileTransaction {
     private final IFileStorageService fileStorageService;
     private final RegistrationDB registrationDB;
 
-    public FileTransaction(PlatformTransactionManager transactionManager, IFileStorageService fileStorageService,
-                           RegistrationDB registrationDB) {
+    public FileTransaction(
+        PlatformTransactionManager transactionManager,
+        IFileStorageService fileStorageService,
+        RegistrationDB registrationDB
+    ) {
         this.transaction = new TransactionTemplate(transactionManager);
         this.fileStorageService = fileStorageService;
         this.registrationDB = registrationDB;

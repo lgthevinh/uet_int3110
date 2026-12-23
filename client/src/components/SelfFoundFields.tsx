@@ -18,8 +18,12 @@ export function SelfFoundFields({ value, onChange }: Props) {
   return FIELDS.map(({ name, label, maxLength }) => (
     <label key={name}>
       {label}
-      <input value={value[name]} maxLength={maxLength} required
-             onChange={(e) => onChange({ ...value, [name]: e.target.value })} />
+      <input
+        value={value[name]}
+        maxLength={maxLength}
+        required
+        onChange={(e) => onChange({ ...value, [name]: e.target.value })}
+      />
     </label>
   ));
 }

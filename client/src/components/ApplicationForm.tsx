@@ -3,7 +3,12 @@ import { FilePicker } from './FilePicker';
 import { multipart, send } from '../api/RestClient';
 import { EMPTY_SELF_FOUND, SelfFoundFields } from './SelfFoundFields';
 import type {
-  ApplicationPreview, ApplicationResult, ApplicationSelection, PositionSummary, ProblemDetail, RoundDetails,
+  ApplicationPreview,
+  ApplicationResult,
+  ApplicationSelection,
+  PositionSummary,
+  ProblemDetail,
+  RoundDetails,
 } from '../api/types';
 
 interface Props {
@@ -25,9 +30,10 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
   const [busy, setBusy] = useState(false);
 
   const searchPositions = () =>
-    send<PositionSummary[]>('GET',
-      `/student/rounds/${round.roundId}/positions?criteria=${encodeURIComponent(criteria.trim())}`)
-      .then(setPositions, displayError);
+    send<PositionSummary[]>(
+      'GET',
+      `/student/rounds/${round.roundId}/positions?criteria=${encodeURIComponent(criteria.trim())}`,
+    ).then(setPositions, displayError);
 
   useEffect(() => {
     searchPositions();
@@ -59,20 +65,37 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
       selfFound: mode === 'SELF_FOUND' ? selfFound : null,
       note: note.trim() || null,
     };
-    run(async () => setPreview(
-      await send<ApplicationPreview>('POST', `/student/rounds/${round.roundId}/applications/preview`, selection)));
+    run(async () =>
+      setPreview(
+        await send<ApplicationPreview>('POST', `/student/rounds/${round.roundId}/applications/preview`, selection),
+      ),
+    );
   }
 
   function submit() {
-    run(async () => onSubmitted(
-      await send<ApplicationResult>('POST', '/student/applications',
-        multipart('application', preview!.selection, files))));
+    run(async () =>
+      onSubmitted(
+        await send<ApplicationResult>(
+          'POST',
+          '/student/applications',
+          multipart('application', preview!.selection, files),
+        ),
+      ),
+    );
   }
 
   const problems = (
     <>
-      {error && <p className="error" role="alert">{error.detail}</p>}
-      {preview && !preview.valid && <p className="error" role="alert">{preview.issues.join('. ')}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error.detail}
+        </p>
+      )}
+      {preview && !preview.valid && (
+        <p className="error" role="alert">
+          {preview.issues.join('. ')}
+        </p>
+      )}
     </>
   );
 
@@ -84,15 +107,22 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
           <ol className="ranking">
             {chosen.map((position) => (
               <li key={position.positionId}>
-                <span><strong>{position.title}</strong><br />{position.hostOrgName}</span>
+                <span>
+                  <strong>{position.title}</strong>
+                  <br />
+                  {position.hostOrgName}
+                </span>
               </li>
             ))}
           </ol>
         ) : (
           <p>
-            <strong>{selfFound.position}</strong><br />
-            {selfFound.orgName}<br />
-            {selfFound.address}<br />
+            <strong>{selfFound.position}</strong>
+            <br />
+            {selfFound.orgName}
+            <br />
+            {selfFound.address}
+            <br />
             {selfFound.contact}
           </p>
         )}
@@ -100,8 +130,16 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
         {files.length > 0 && <p>{files.map((file) => file.name).join(', ')}</p>}
         {problems}
         <div className="actions">
-          <button className="primary" onClick={submit} disabled={busy}>Submit</button>
-          <button onClick={() => { setPreview(undefined); displayError(undefined); }} disabled={busy}>
+          <button className="primary" onClick={submit} disabled={busy}>
+            Submit
+          </button>
+          <button
+            onClick={() => {
+              setPreview(undefined);
+              displayError(undefined);
+            }}
+            disabled={busy}
+          >
             Back
           </button>
         </div>
@@ -113,9 +151,21 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
     <div className="columns">
       <section>
         <h2>Positions</h2>
-        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); searchPositions(); }}>
-          <input type="search" aria-label="Search positions" placeholder="Title, field or organization"
-                 value={criteria} onChange={(e) => setCriteria(e.target.value)} />
+        <form
+          className="search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            searchPositions();
+          }}
+        >
+          <input
+            type="search"
+            aria-label="Search positions"
+            placeholder="Title, field or organization"
+            value={criteria}
+            onChange={(e) => setCriteria(e.target.value)}
+          />
           <button>Search</button>
         </form>
         {positions?.length === 0 && <p>No positions found</p>}
@@ -124,7 +174,9 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
             <li key={position.positionId}>
               <div>
                 <h3>{position.title}</h3>
-                <p><strong>{position.hostOrgName}</strong>, {position.workLocation}</p>
+                <p>
+                  <strong>{position.hostOrgName}</strong>, {position.workLocation}
+                </p>
                 <p>{position.jobDescription}</p>
                 {position.requirements && <p>{position.requirements}</p>}
                 <p className="hint">
@@ -132,12 +184,19 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
                   {position.contactDetail}
                 </p>
               </div>
-              {open && mode === 'PREFERENCE' && (
-                chosen.some((item) => item.positionId === position.positionId)
-                  ? <span className="chosen">Chosen</span>
-                  : <button onClick={() => setChosen([...chosen, position])} disabled={full}
-                            aria-label={`Choose ${position.title}, ${position.hostOrgName}`}>Choose</button>
-              )}
+              {open &&
+                mode === 'PREFERENCE' &&
+                (chosen.some((item) => item.positionId === position.positionId) ? (
+                  <span className="chosen">Chosen</span>
+                ) : (
+                  <button
+                    onClick={() => setChosen([...chosen, position])}
+                    disabled={full}
+                    aria-label={`Choose ${position.title}, ${position.hostOrgName}`}
+                  >
+                    Choose
+                  </button>
+                ))}
             </li>
           ))}
         </ul>
@@ -149,13 +208,21 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
           {round.allowSelfFound && (
             <fieldset className="modes" aria-label="Registration mode">
               <label>
-                <input type="radio" name="mode" checked={mode === 'PREFERENCE'}
-                       onChange={() => setMode('PREFERENCE')} />
+                <input
+                  type="radio"
+                  name="mode"
+                  checked={mode === 'PREFERENCE'}
+                  onChange={() => setMode('PREFERENCE')}
+                />
                 Preferences
               </label>
               <label>
-                <input type="radio" name="mode" checked={mode === 'SELF_FOUND'}
-                       onChange={() => setMode('SELF_FOUND')} />
+                <input
+                  type="radio"
+                  name="mode"
+                  checked={mode === 'SELF_FOUND'}
+                  onChange={() => setMode('SELF_FOUND')}
+                />
                 Self-found
               </label>
             </fieldset>
@@ -168,11 +235,26 @@ export function ApplicationForm({ round, open, onSubmitted }: Props) {
             <ol className="ranking">
               {chosen.map((position, index) => (
                 <li key={position.positionId}>
-                  <span><strong>{position.title}</strong><br />{position.hostOrgName}</span>
-                  <button type="button" onClick={() => moveUp(index)} disabled={index === 0}
-                          aria-label={`Move ${position.title} up`}>Up</button>
-                  <button type="button" onClick={() => setChosen(chosen.toSpliced(index, 1))}
-                          aria-label={`Remove ${position.title}`}>Remove</button>
+                  <span>
+                    <strong>{position.title}</strong>
+                    <br />
+                    {position.hostOrgName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => moveUp(index)}
+                    disabled={index === 0}
+                    aria-label={`Move ${position.title} up`}
+                  >
+                    Up
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChosen(chosen.toSpliced(index, 1))}
+                    aria-label={`Remove ${position.title}`}
+                  >
+                    Remove
+                  </button>
                 </li>
               ))}
             </ol>

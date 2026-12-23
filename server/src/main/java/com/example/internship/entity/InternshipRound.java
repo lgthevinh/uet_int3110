@@ -54,9 +54,17 @@ public class InternshipRound {
         this.createdBy = createdBy;
     }
 
-    public void configure(String roundName, String courseCode, String academicYear, String semester,
-                          LocalDate startDate, LocalDate endDate, Integer maxPreferences, String targetCohorts,
-                          boolean allowSelfFound) {
+    public void configure(
+        String roundName,
+        String courseCode,
+        String academicYear,
+        String semester,
+        LocalDate startDate,
+        LocalDate endDate,
+        Integer maxPreferences,
+        String targetCohorts,
+        boolean allowSelfFound
+    ) {
         this.roundName = roundName;
         this.courseCode = courseCode;
         this.academicYear = academicYear;
@@ -77,7 +85,10 @@ public class InternshipRound {
     }
 
     public boolean allowsCohort(String cohort) {
-        return targetCohorts == null || targetCohorts.isBlank()
-                || Arrays.stream(targetCohorts.split(",")).anyMatch(target -> target.strip().equals(cohort));
+        return (
+            targetCohorts == null ||
+            targetCohorts.isBlank() ||
+            Arrays.stream(targetCohorts.split(",")).anyMatch(target -> target.strip().equals(cohort))
+        );
     }
 }

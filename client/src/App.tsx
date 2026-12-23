@@ -40,12 +40,12 @@ export function App() {
         <button onClick={logout}>Sign out</button>
       </header>
       <main>
-        {error && <p className="error" role="alert">{error.detail}</p>}
-        {account.role === 'STUDENT' ? (
-          <InternshipRegistrationBoundary />
-        ) : (
-          <h2>{ROLE_NAMES[account.role]}</h2>
+        {error && (
+          <p className="error" role="alert">
+            {error.detail}
+          </p>
         )}
+        {account.role === 'STUDENT' ? <InternshipRegistrationBoundary /> : <h2>{ROLE_NAMES[account.role]}</h2>}
       </main>
     </>
   );

@@ -44,6 +44,7 @@ abstract class ApiTest {
 
     @ServiceConnection
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
+
     static final Path STORAGE;
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
 
@@ -63,15 +64,17 @@ abstract class ApiTest {
 
     @Autowired
     MockMvc mvc;
+
     @Autowired
     JsonMapper json;
+
     @Autowired
     JdbcTemplate jdbc;
+
     @Autowired
     PasswordEncoder passwordEncoder;
 
     record Response(int status, String text, JsonNode body) {
-
         Response expect(int expected) {
             assertThat(status).as(text).isEqualTo(expected);
             return this;
@@ -100,14 +103,19 @@ abstract class ApiTest {
         }
 
         Response post(String path, Object body) {
-            return perform(withCsrf(request(HttpMethod.POST, path)).session(session)
-                    .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(body)));
+            return perform(
+                withCsrf(request(HttpMethod.POST, path))
+                    .session(session)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsBytes(body))
+            );
         }
 
         Response upload(String path, String partName, Object part, MockMultipartFile... files) {
             var builder = multipart(path);
-            builder.file(new MockMultipartFile(partName, null, MediaType.APPLICATION_JSON_VALUE,
-                    json.writeValueAsBytes(part)));
+            builder.file(
+                new MockMultipartFile(partName, null, MediaType.APPLICATION_JSON_VALUE, json.writeValueAsBytes(part))
+            );
             for (MockMultipartFile file : files) {
                 builder.file(file);
             }
@@ -123,8 +131,9 @@ abstract class ApiTest {
     }
 
     MockHttpServletRequestBuilder login(String username, String password) {
-        return withCsrf(post("/api/auth/login")).contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsBytes(Map.of("username", username, "password", password)));
+        return withCsrf(post("/api/auth/login"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsBytes(Map.of("username", username, "password", password)));
     }
 
     /// Sends the token the way the web client does.
@@ -150,12 +159,21 @@ abstract class ApiTest {
     /// Creates an active student of cohort K69 and signs them in.
     Client newStudent() {
         String code = "S" + SEQUENCE.incrementAndGet();
-        Long accountId = jdbc.queryForObject("""
-                insert into account (username, password_hash, email, role, status)
-                values (?, ?, ?, 'STUDENT', 'ACTIVE') returning id""", Long.class,
-                code, passwordEncoder.encode("password123"), code + "@test.example");
-        jdbc.update("insert into student (account_id, student_code, full_name, cohort) values (?, ?, ?, 'K69')",
-                accountId, code, "Student " + code);
+        Long accountId = jdbc.queryForObject(
+            """
+            insert into account (username, password_hash, email, role, status)
+            values (?, ?, ?, 'STUDENT', 'ACTIVE') returning id""",
+            Long.class,
+            code,
+            passwordEncoder.encode("password123"),
+            code + "@test.example"
+        );
+        jdbc.update(
+            "insert into student (account_id, student_code, full_name, cohort) values (?, ?, ?, 'K69')",
+            accountId,
+            code,
+            "Student " + code
+        );
         return signIn(code);
     }
 
