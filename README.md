@@ -7,11 +7,25 @@ Demo of the OOAD course project (INT3110) with React client, Spring Boot server 
 
 ## Run
 
-Requires JDK 25, Docker and Node.js 24.
+Requires Docker and Make.
 
 ```bash
+make run
+```
+
+Without Make, use `docker compose up --build`.
+
+Open `http://localhost:8080`. This starts the app, which serves both the client and the API, and PostgreSQL. Flyway creates the schema on the first start, and an empty database is filled with demo data.
+
+To start over with fresh data, run `docker compose down -v`.
+
+## Develop
+
+Requires JDK 25, Docker and Node.js 24. Start only the database in Docker, then the server:
+
+```bash
+docker compose up -d postgres
 cd server
-docker compose up -d
 ./gradlew bootRun
 ```
 
@@ -23,9 +37,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The client forwards `/api` to the server at `http://localhost:8080`; PostgreSQL listens at `localhost:5433`. Flyway creates the schema on the first start, and an empty database is filled with demo data. Uploaded files are stored in `server/storage/`.
-
-To start over with fresh data, run `docker compose down -v` in `server/`.
+Open `http://localhost:5173`. The client forwards `/api` to the server at `http://localhost:8080`; PostgreSQL listens at `localhost:5433`. Uploaded files are stored in `server/storage/`.
 
 ## Demo data
 

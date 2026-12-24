@@ -62,7 +62,13 @@ class SecurityGateway {
             .securityContext(AbstractHttpConfigurer::disable)
             .addFilterBefore(sessionFilter, LogoutFilter.class)
             .authorizeHttpRequests(requests ->
-                requests.requestMatchers("/api/student/**").hasRole("STUDENT").anyRequest().authenticated()
+                requests
+                    .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**")
+                    .permitAll()
+                    .requestMatchers("/api/student/**")
+                    .hasRole("STUDENT")
+                    .anyRequest()
+                    .authenticated()
             )
             .exceptionHandling(exceptions ->
                 exceptions.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
