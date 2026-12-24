@@ -104,7 +104,8 @@ public class InternshipRegistrationController {
 
     public ApplicationResult submitApplication(Long accountId, ApplicationSelection application, List<FileData> files) {
         files.forEach(businessRuleValidator::validateAttachment);
-        return transaction.execute(files, stored -> {
+        Runnable check = () -> buildApplication(accountId, application);
+        return transaction.execute(check, files, stored -> {
             Instant now = Instant.now();
             InternshipApplication saved = buildApplication(accountId, application);
             stored.forEach(metadata -> saved.addAttachment(new ApplicationAttachment(metadata, now)));
@@ -125,22 +126,17 @@ public class InternshipRegistrationController {
         if (files.isEmpty() && data.changes() == null && (data.note() == null || data.note().isBlank())) {
             throw new BusinessRuleException("The supplement is empty");
         }
-        return transaction.execute(files, stored -> {
+        Runnable check = () -> checkSupplement(accountId, registrationDB.findById(applicationId), Instant.now());
+        return transaction.execute(check, files, stored -> {
             Instant now = Instant.now();
-            InternshipApplication application = registrationDB
-                .lockApplication(applicationId)
-                .orElseThrow(() -> new NoSuchElementException("Application not found"));
-            accessControl.require(accountId, Action.SUBMIT_SUPPLEMENT, application);
-            businessRuleValidator.checkDeadline(
-                internshipManagementDB.findEffectiveDeadline(
-                    application.getRound().getId(),
-                    application.getStudent().getId(),
-                    DeadlineOperation.APP_SUPPLEMENT
-                ),
+            InternshipApplication application = checkSupplement(
+                accountId,
+                registrationDB.lockApplication(applicationId),
                 now
             );
             application.submitSupplement(data, now);
             stored.forEach(metadata -> application.addAttachment(new ApplicationAttachment(metadata, now)));
+            registrationDB.save(application);
             Long recordId = internshipRecordDB.ensureRecord(applicationId);
             return ApplicationResult.from(application, recordId);
         });
@@ -214,6 +210,22 @@ public class InternshipRegistrationController {
             );
         }
         businessRuleValidator.validate(application);
+        return application;
+    }
+
+    private InternshipApplication checkSupplement(Long accountId, Optional<InternshipApplication> found, Instant now) {
+        InternshipApplication application = found.orElseThrow(() ->
+            new NoSuchElementException("Application not found")
+        );
+        accessControl.require(accountId, Action.SUBMIT_SUPPLEMENT, application);
+        businessRuleValidator.checkDeadline(
+            internshipManagementDB.findEffectiveDeadline(
+                application.getRound().getId(),
+                application.getStudent().getId(),
+                DeadlineOperation.APP_SUPPLEMENT
+            ),
+            now
+        );
         return application;
     }
 

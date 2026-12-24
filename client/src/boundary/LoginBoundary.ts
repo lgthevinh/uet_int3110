@@ -8,7 +8,7 @@ export class LoginBoundary {
     private displayError: (error: ProblemDetail) => void,
   ) {}
 
-  requestLogin(username: string, password: string) {
+  submitCredentials(username: string, password: string) {
     return send<Account>('POST', '/auth/login', { username, password }).then(this.displayResult, this.displayError);
   }
 }

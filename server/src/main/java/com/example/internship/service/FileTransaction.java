@@ -33,8 +33,9 @@ public class FileTransaction {
         this.registrationDB = registrationDB;
     }
 
-    /// Stores the files before the transaction and removes them again if it does not commit.
-    public <T> T execute(List<FileData> files, Function<List<FileMetadata>, T> work) {
+    /// Runs the check, stores the files, then runs the work; the files are removed again if it does not commit.
+    public <T> T execute(Runnable check, List<FileData> files, Function<List<FileMetadata>, T> work) {
+        transaction.executeWithoutResult(status -> check.run());
         List<FileMetadata> stored = new ArrayList<>();
         try {
             for (FileData file : files) {

@@ -18,7 +18,7 @@ export function LoginPage({ initialError, onLogin }: Props) {
   async function signIn(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    await boundary.requestLogin(username, password);
+    await boundary.submitCredentials(username, password);
     setBusy(false);
   }
 
