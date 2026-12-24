@@ -16,37 +16,45 @@ const STATUS_NAMES = {
 
 export function InternshipRegistrationPage() {
   const [rounds, setRounds] = useState<RoundDetails[]>();
-  const [round, setRound] = useState<RoundDetails>();
+  const [hash, setHash] = useState(window.location.hash);
   const [error, displayError] = useState<ProblemDetail>();
 
   useEffect(() => {
-    new InternshipRegistrationBoundary(displayError).listRounds((found) => {
-      setRounds(found);
-      setRound(found.find(isOpen) ?? found[0]);
-    });
+    new InternshipRegistrationBoundary(displayError).listRounds(setRounds);
+    // The chosen round is kept in the URL, so the browser's back button returns to the list.
+    const updateHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', updateHash);
+    return () => window.removeEventListener('hashchange', updateHash);
   }, []);
 
+  if (error) {
+    return (
+      <p className="error" role="alert">
+        {error.detail}
+      </p>
+    );
+  }
+  const round = rounds?.find((item) => `#${item.roundId}` === hash);
+  if (round) {
+    return <RoundView key={round.roundId} round={round} />;
+  }
   return (
-    <>
-      {error && (
-        <p className="error" role="alert">
-          {error.detail}
-        </p>
-      )}
-      {rounds?.length === 0 && <p>No internship rounds</p>}
-      {round && (
-        <>
-          <nav className="rounds" aria-label="Internship rounds">
-            {rounds?.map((item) => (
-              <button key={item.roundId} aria-pressed={item === round} onClick={() => setRound(item)}>
-                {item.roundName}
-              </button>
-            ))}
-          </nav>
-          <RoundView key={round.roundId} round={round} />
-        </>
-      )}
-    </>
+    rounds && (
+      <section className="narrow">
+        <h2>Choose an internship round</h2>
+        {rounds.length === 0 && <p>No internship rounds</p>}
+        <ul className="rounds">
+          {rounds.map((item) => (
+            <li key={item.roundId}>
+              <a href={`#${item.roundId}`}>
+                <strong>{item.roundName}</strong>
+                <span>{isOpen(item) ? `Open until ${formatTime(item.registrationDeadline!)}` : 'Closed'}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
   );
 }
 
@@ -68,6 +76,8 @@ function RoundView({ round }: { round: RoundDetails }) {
   return (
     <>
       <section className="round">
+        <a href="#">All rounds</a>
+        <h2>{round.roundName}</h2>
         <p>{round.planContent}</p>
         <dl>
           {round.registrationDeadline && (

@@ -24,7 +24,11 @@ export function App() {
     loadAccount();
   }, []);
 
-  const logout = () => send('POST', '/auth/logout').then(loadAccount, setError);
+  const logout = () =>
+    send('POST', '/auth/logout').then(() => {
+      window.location.hash = '';
+      return loadAccount();
+    }, setError);
 
   if (account === undefined) {
     return null;

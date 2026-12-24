@@ -73,8 +73,21 @@ fieldset { margin: 0; padding: 0; border: 0; }
 }
 .topbar h1 { margin-right: auto; font-size: 18px; }
 
-.rounds { display: flex; flex-wrap: wrap; gap: 8px; }
-.rounds [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+a { justify-self: start; color: var(--blue); font-weight: 600; }
+.rounds { display: grid; gap: 12px; }
+.rounds a {
+  display: grid;
+  justify-self: stretch;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+}
+.rounds a:hover { border-color: var(--blue); background: #e9effc; }
+.rounds span { color: var(--muted); }
 .round > p { max-width: 65ch; }
 .round dl, .status dl { display: flex; flex-wrap: wrap; gap: 12px 40px; }
 .round dt, .status dt { color: var(--muted); font-size: 14px; }
