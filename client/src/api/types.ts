@@ -64,6 +64,34 @@ export interface ApplicationResult {
   submittedAt: string;
 }
 
+export interface ApplicationDetails {
+  applicationId: number;
+  applicationCode: string;
+  status: ApplicationResult['status'];
+  submittedAt: string;
+  registrationMode: ApplicationSelection['mode'];
+  selfFound: SelfFoundData | null;
+  note: string | null;
+  preferences: PreferenceView[];
+  attachments: AttachmentView[];
+}
+
+export interface PreferenceView {
+  preferenceId: number;
+  positionId: number;
+  hostOrgName: string;
+  title: string;
+  priorityOrder: number;
+  status: 'PENDING' | 'SENT_TO_COMPANY' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
+}
+
+export interface AttachmentView {
+  attachmentId: number;
+  originalFilename: string;
+  mimeType: string;
+  fileSize: number;
+}
+
 export interface NotificationView {
   notificationId: number;
   title: string;

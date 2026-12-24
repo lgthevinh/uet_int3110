@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ApplicationResult, NotificationView, ProblemDetail, RoundDetails } from '../api/types';
+import type { ApplicationDetails, NotificationView, ProblemDetail, RoundDetails } from '../api/types';
 import { InternshipRegistrationBoundary } from '../boundary/InternshipRegistrationBoundary';
 import { ApplicationForm } from '../components/ApplicationForm';
 import { SupplementForm } from '../components/SupplementForm';
@@ -52,12 +52,17 @@ export function InternshipRegistrationPage() {
 
 function RoundView({ round }: { round: RoundDetails }) {
   const [notifications, setNotifications] = useState<NotificationView[]>([]);
-  const [supplementFor, setSupplementFor] = useState<number>();
-  const [result, displayResult] = useState<ApplicationResult>();
+  const [supplementing, setSupplementing] = useState(false);
+  // Null when the student has not registered, undefined while loading.
+  const [application, setApplication] = useState<ApplicationDetails | null>();
   const [error, displayError] = useState<ProblemDetail>();
 
+  const boundary = new InternshipRegistrationBoundary(displayError);
+  const loadApplication = () => boundary.loadApplication(round.roundId, setApplication);
+
   useEffect(() => {
-    new InternshipRegistrationBoundary(displayError).listNotifications(round.roundId, setNotifications);
+    loadApplication();
+    boundary.listNotifications(round.roundId, setNotifications);
   }, [round]);
 
   return (
@@ -83,16 +88,66 @@ function RoundView({ round }: { round: RoundDetails }) {
           {error.detail}
         </p>
       )}
-      {result && (
-        <section className="success" role="status">
-          <h2>Application received</h2>
-          <p>
-            {result.applicationCode}: <strong>{STATUS_NAMES[result.status]}</strong>
-          </p>
+      {application && (
+        <section className="status" role="status">
+          <h2>Your application</h2>
+          <dl>
+            <div>
+              <dt>Status</dt>
+              <dd>{STATUS_NAMES[application.status]}</dd>
+            </div>
+            <div>
+              <dt>Code</dt>
+              <dd>{application.applicationCode}</dd>
+            </div>
+            <div>
+              <dt>Submitted</dt>
+              <dd>{formatTime(application.submittedAt)}</dd>
+            </div>
+          </dl>
+          {application.selfFound ? (
+            <p>
+              <strong>{application.selfFound.position}</strong>
+              <br />
+              {application.selfFound.orgName}
+              <br />
+              {application.selfFound.address}
+              <br />
+              {application.selfFound.contact}
+            </p>
+          ) : (
+            <ol className="ranking">
+              {application.preferences.map((preference) => (
+                <li key={preference.preferenceId}>
+                  <span>
+                    <strong>{preference.title}</strong>
+                    <br />
+                    {preference.hostOrgName}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {application.note && (
+            <div>
+              <h3>Note</h3>
+              <p>{application.note}</p>
+            </div>
+          )}
+          {application.attachments.length > 0 && (
+            <div>
+              <h3>Files</h3>
+              <ul>
+                {application.attachments.map((attachment) => (
+                  <li key={attachment.attachmentId}>{attachment.originalFilename}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 
-      {notifications.length > 0 && !result && (
+      {notifications.length > 0 && (
         <section>
           <h2>Notifications</h2>
           <ul className="list">
@@ -103,25 +158,26 @@ function RoundView({ round }: { round: RoundDetails }) {
                   <p>{notification.content}</p>
                   <p className="hint">{formatTime(notification.publishedAt)}</p>
                 </div>
-                {notification.applicationId !== null && supplementFor === undefined && (
-                  <button onClick={() => setSupplementFor(notification.applicationId!)}>Send supplement</button>
-                )}
+                {application?.status === 'SUPPLEMENT_REQUIRED' &&
+                  notification.applicationId === application.applicationId &&
+                  !supplementing && <button onClick={() => setSupplementing(true)}>Send supplement</button>}
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {!result &&
-        (supplementFor !== undefined ? (
-          <SupplementForm
-            applicationId={supplementFor}
-            onSubmitted={displayResult}
-            onCancel={() => setSupplementFor(undefined)}
-          />
-        ) : (
-          <ApplicationForm round={round} open={isOpen(round)} onSubmitted={displayResult} />
-        ))}
+      {application && supplementing && (
+        <SupplementForm
+          applicationId={application.applicationId}
+          onSubmitted={() => {
+            loadApplication();
+            setSupplementing(false);
+          }}
+          onCancel={() => setSupplementing(false)}
+        />
+      )}
+      {application === null && <ApplicationForm round={round} open={isOpen(round)} onSubmitted={loadApplication} />}
     </>
   );
 }

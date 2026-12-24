@@ -95,6 +95,25 @@ class InternshipRegistrationTest extends ApiTest {
     }
 
     @Test
+    void studentSeesOnlyTheirOwnApplication() {
+        Client student = newStudent();
+        String application = "/api/student/rounds/" + roundId + "/application";
+        assertThat(student.get(application).expect(200).body().isNull()).isTrue();
+        Response saved = student
+            .upload(APPLICATIONS, "application", preferences(dataEngineer, backend), pdf("files", "cv.pdf"))
+            .expect(201);
+
+        Response found = student.get(application).expect(200);
+        assertThat(found.text("applicationCode")).isEqualTo(saved.text("applicationCode"));
+        assertThat(found.text("status")).isEqualTo("SUBMITTED");
+        assertThat(found.body().get("preferences").get(0).get("positionId").asLong()).isEqualTo(dataEngineer);
+        assertThat(found.body().get("preferences").get(1).get("positionId").asLong()).isEqualTo(backend);
+        assertThat(found.body().get("attachments").get(0).get("originalFilename").asString()).isEqualTo("cv.pdf");
+        assertThat(found.body().get("selfFound").isNull()).isTrue();
+        assertThat(newStudent().get(application).expect(200).body().isNull()).isTrue();
+    }
+
+    @Test
     void studentRegistersASelfFoundOrganization() {
         Client student = newStudent();
         student.upload(APPLICATIONS, "application", Map.of("roundId", roundId, "mode", "SELF_FOUND")).expect(400);
@@ -122,6 +141,8 @@ class InternshipRegistrationTest extends ApiTest {
             )
             .expect(201)
             .id("applicationId");
+        Response found = student.get("/api/student/rounds/" + roundId + "/application").expect(200);
+        assertThat(found.body().get("selfFound").get("orgName").asString()).isEqualTo("Lab");
         assertThat(
             jdbc.queryForObject(
                 "select verification from internship_application where id = ?",

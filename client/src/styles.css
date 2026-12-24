@@ -47,8 +47,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
 
 .hint { color: var(--muted); font-size: 14px; }
 .error { padding: 12px 16px; border-radius: 6px; background: #fdeaea; color: var(--red); }
-.success { padding: 24px; border-radius: 10px; background: #e2f5ea; }
-.success h2 { color: var(--green); }
+.status { overflow-wrap: anywhere; padding: 24px; border-radius: 10px; background: #e9effc; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .login { min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr; }
@@ -77,9 +76,9 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .rounds { display: flex; flex-wrap: wrap; gap: 8px; }
 .rounds [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .round > p { max-width: 65ch; }
-.round dl { display: flex; flex-wrap: wrap; gap: 12px 40px; }
-.round dt { color: var(--muted); font-size: 14px; }
-.round dd { font-size: 20px; font-weight: 700; }
+.round dl, .status dl { display: flex; flex-wrap: wrap; gap: 12px 40px; }
+.round dt, .status dt { color: var(--muted); font-size: 14px; }
+.round dd, .status dd { font-size: 20px; font-weight: 700; }
 
 .columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 .search { display: flex; gap: 8px; }

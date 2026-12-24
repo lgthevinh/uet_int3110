@@ -63,6 +63,7 @@ Every account uses the password `password123`.
 | `GET /api/student/rounds` | list published rounds |
 | `GET /api/student/rounds/{roundId}` | view a round |
 | `GET /api/student/rounds/{roundId}/positions?criteria=` | search positions |
+| `GET /api/student/rounds/{roundId}/application` | view the student's application |
 | `GET /api/student/rounds/{roundId}/notifications` | read notifications |
 | `POST /api/student/rounds/{roundId}/applications/preview` | check an application |
 | `POST /api/student/applications` | submit an application |

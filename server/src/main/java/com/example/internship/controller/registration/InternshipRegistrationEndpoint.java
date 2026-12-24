@@ -1,6 +1,7 @@
 package com.example.internship.controller.registration;
 
 import com.example.internship.dto.AccountPrincipal;
+import com.example.internship.dto.ApplicationDetails;
 import com.example.internship.dto.ApplicationPreview;
 import com.example.internship.dto.ApplicationResult;
 import com.example.internship.dto.ApplicationSelection;
@@ -27,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 /// REST endpoints for internship registration.
 @RestController
@@ -54,6 +56,14 @@ class InternshipRegistrationEndpoint {
         @RequestParam(defaultValue = "") String criteria
     ) {
         return controller.searchPositions(principal.accountId(), roundId, criteria);
+    }
+
+    @GetMapping("/rounds/{roundId}/application")
+    Optional<ApplicationDetails> loadApplication(
+        @AuthenticationPrincipal AccountPrincipal principal,
+        @PathVariable Long roundId
+    ) {
+        return controller.loadApplication(principal.accountId(), roundId);
     }
 
     @GetMapping("/rounds/{roundId}/notifications")

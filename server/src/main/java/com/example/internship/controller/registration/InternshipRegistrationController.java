@@ -1,5 +1,6 @@
 package com.example.internship.controller.registration;
 
+import com.example.internship.dto.ApplicationDetails;
 import com.example.internship.dto.ApplicationPreview;
 import com.example.internship.dto.ApplicationResult;
 import com.example.internship.dto.ApplicationSelection;
@@ -34,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 /// Coordinates internship registration by students.
 @Service
@@ -142,6 +144,15 @@ public class InternshipRegistrationController {
             Long recordId = internshipRecordDB.ensureRecord(applicationId);
             return ApplicationResult.from(application, recordId);
         });
+    }
+
+    /// The student's application in a round; empty when the student has not registered.
+    @Transactional(readOnly = true)
+    public Optional<ApplicationDetails> loadApplication(Long accountId, Long roundId) {
+        accessControl.require(accountId, Action.VIEW_ROUND, findRound(roundId));
+        return registrationDB
+            .findByStudentAndRound(findStudent(accountId).getId(), roundId)
+            .map(ApplicationDetails::from);
     }
 
     /// The account's notifications of a round, newest first.

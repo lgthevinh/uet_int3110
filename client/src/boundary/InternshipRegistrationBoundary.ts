@@ -1,5 +1,6 @@
 import { multipart, send } from '../api/RestClient';
 import type {
+  ApplicationDetails,
   ApplicationPreview,
   ApplicationResult,
   ApplicationSelection,
@@ -38,6 +39,13 @@ export class InternshipRegistrationBoundary {
 
   submitApplication(application: ApplicationSelection, files: File[], displayResult: Display<ApplicationResult>) {
     return send<ApplicationResult>('POST', '/student/applications', multipart('application', application, files)).then(
+      displayResult,
+      this.displayError,
+    );
+  }
+
+  loadApplication(roundId: number, displayResult: Display<ApplicationDetails | null>) {
+    return send<ApplicationDetails | null>('GET', `/student/rounds/${roundId}/application`).then(
       displayResult,
       this.displayError,
     );
