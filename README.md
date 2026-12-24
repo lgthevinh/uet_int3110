@@ -1,11 +1,9 @@
 # Internship Management System
 
-Demo of the OOAD course project (INT3110, Group 3) with a React client, a Spring Boot server and PostgreSQL. It implements two use cases:
+Demo of the OOAD course project (INT3110) with React client, Spring Boot server and PostgreSQL. It implements two use cases:
 
 - **Login**: session-based sign-in with accounts issued by the system.
 - **Internship registration**: view a round, search positions, preview and submit an application with documents, send a requested supplement, and read notifications.
-
-Classes follow Class Design 2.2. The schema contains all tables, functions and procedures of Database Design 0.6; the application uses the part needed by these use cases.
 
 ## Run
 
