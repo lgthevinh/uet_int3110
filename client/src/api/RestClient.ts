@@ -16,7 +16,7 @@ export async function send<T>(method: 'GET' | 'POST', path: string, body?: objec
   try {
     response = await fetch(`/api${path}`, { method, headers, body: isForm ? body : body && JSON.stringify(body) });
   } catch {
-    throw problem(0, 'The server cannot be reached');
+    throw problem(0, 'Không kết nối được máy chủ');
   }
   const isJson = response.headers.get('Content-Type')?.includes('json');
   const data = isJson ? await response.json() : undefined;
@@ -27,7 +27,11 @@ export async function send<T>(method: 'GET' | 'POST', path: string, body?: objec
   if (response.status === 401 && !path.startsWith('/auth/')) {
     window.location.reload();
   }
-  throw problem(response.status, data?.detail ?? `The request failed with status ${response.status}`);
+  const fallback =
+    response.status === 401
+      ? 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại'
+      : `Yêu cầu không thành công, mã lỗi ${response.status}`;
+  throw problem(response.status, data?.detail ?? fallback);
 }
 
 /** Builds a multipart request with a JSON part and files. */

@@ -92,7 +92,7 @@ public class InternshipRegistrationController {
     @Transactional(readOnly = true)
     public ApplicationPreview prepareApplication(Long accountId, Long roundId, ApplicationSelection selection) {
         if (!roundId.equals(selection.roundId())) {
-            throw new IllegalArgumentException("The selection belongs to another round");
+            throw new IllegalArgumentException("Lựa chọn thuộc đợt thực tập khác");
         }
         try {
             buildApplication(accountId, selection);
@@ -104,6 +104,9 @@ public class InternshipRegistrationController {
 
     public ApplicationResult submitApplication(Long accountId, ApplicationSelection application, List<FileData> files) {
         files.forEach(businessRuleValidator::validateAttachment);
+        if (application.mode() == RegistrationMode.SELF_FOUND && files.isEmpty()) {
+            throw new BusinessRuleException("Cần nộp minh chứng từ đơn vị tự liên hệ");
+        }
         Runnable check = () -> buildApplication(accountId, application);
         return transaction.execute(check, files, stored -> {
             Instant now = Instant.now();
@@ -124,7 +127,7 @@ public class InternshipRegistrationController {
     ) {
         files.forEach(businessRuleValidator::validateAttachment);
         if (files.isEmpty() && data.changes() == null && (data.note() == null || data.note().isBlank())) {
-            throw new BusinessRuleException("The supplement is empty");
+            throw new BusinessRuleException("Chưa có nội dung bổ sung");
         }
         Runnable check = () -> checkSupplement(accountId, registrationDB.findById(applicationId), Instant.now());
         return transaction.execute(check, files, stored -> {
@@ -176,7 +179,7 @@ public class InternshipRegistrationController {
         Student student = findStudent(accountId);
         Instant now = Instant.now();
         if (now.isBefore(findPlan(round.getId()).getRegistrationOpenAt())) {
-            throw new BusinessRuleException("Registration has not opened yet");
+            throw new BusinessRuleException("Chưa đến thời gian đăng ký");
         }
         businessRuleValidator.checkDeadline(
             internshipManagementDB.findEffectiveDeadline(
@@ -187,11 +190,11 @@ public class InternshipRegistrationController {
             now
         );
         if (registrationDB.findByStudentAndRound(student.getId(), round.getId()).isPresent()) {
-            throw new BusinessRuleException("You have already registered for this round");
+            throw new BusinessRuleException("Bạn đã đăng ký đợt này");
         }
 
         if (selection.mode() == RegistrationMode.SELF_FOUND && selection.selfFound() == null) {
-            throw new BusinessRuleException("The self-found organization is required");
+            throw new BusinessRuleException("Cần nhập thông tin đơn vị tự liên hệ");
         }
         var application = new InternshipApplication(
             student,
@@ -205,7 +208,7 @@ public class InternshipRegistrationController {
             application.addPreference(
                 internshipManagementDB
                     .findPosition(positionId)
-                    .orElseThrow(() -> new BusinessRuleException("Position " + positionId + " does not exist")),
+                    .orElseThrow(() -> new BusinessRuleException("Vị trí " + positionId + " không tồn tại")),
                 priority++
             );
         }
@@ -215,7 +218,7 @@ public class InternshipRegistrationController {
 
     private InternshipApplication checkSupplement(Long accountId, Optional<InternshipApplication> found, Instant now) {
         InternshipApplication application = found.orElseThrow(() ->
-            new NoSuchElementException("Application not found")
+            new NoSuchElementException("Không tìm thấy hồ sơ đăng ký")
         );
         accessControl.require(accountId, Action.SUBMIT_SUPPLEMENT, application);
         businessRuleValidator.checkDeadline(
@@ -232,18 +235,18 @@ public class InternshipRegistrationController {
     private Student findStudent(Long accountId) {
         return userDB
             .findStudentByAccount(accountId)
-            .orElseThrow(() -> new NoSuchElementException("Student profile not found"));
+            .orElseThrow(() -> new NoSuchElementException("Không tìm thấy hồ sơ sinh viên"));
     }
 
     private InternshipRound findRound(Long roundId) {
         return internshipManagementDB
             .findRound(roundId)
-            .orElseThrow(() -> new NoSuchElementException("Round not found"));
+            .orElseThrow(() -> new NoSuchElementException("Không tìm thấy đợt thực tập"));
     }
 
     private InternshipPlan findPlan(Long roundId) {
         return internshipManagementDB
             .findPublishedPlan(roundId)
-            .orElseThrow(() -> new NoSuchElementException("The round has no published plan"));
+            .orElseThrow(() -> new NoSuchElementException("Đợt thực tập chưa có kế hoạch"));
     }
 }

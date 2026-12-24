@@ -26,42 +26,45 @@ public class BusinessRuleValidator {
     /// Registration rules: open round, target cohort, registration mode and preferences.
     public void validate(InternshipApplication application) {
         InternshipRound round = application.getRound();
-        check(round.isOpen(), "The round is not open");
-        check(round.allowsCohort(application.getStudent().getCohort()), "Your cohort is not eligible for this round");
+        check(round.isOpen(), "Đợt thực tập chưa mở đăng ký");
+        check(
+            round.allowsCohort(application.getStudent().getCohort()),
+            "Khóa của bạn không thuộc đối tượng của đợt này"
+        );
 
         var preferences = application.getPreferences();
         if (application.isSelfFound()) {
-            check(round.isAllowSelfFound(), "This round does not accept self-found organizations");
-            check(preferences.isEmpty(), "Choose preferences or a self-found organization, not both");
+            check(round.isAllowSelfFound(), "Đợt này không nhận đơn vị tự liên hệ");
+            check(preferences.isEmpty(), "Chỉ chọn nguyện vọng hoặc đơn vị tự liên hệ");
             return;
         }
-        check(!preferences.isEmpty(), "At least one preference is required");
+        check(!preferences.isEmpty(), "Cần chọn ít nhất một nguyện vọng");
         check(
             round.getMaxPreferences() == null || preferences.size() <= round.getMaxPreferences(),
-            "At most " + round.getMaxPreferences() + " preferences are allowed"
+            "Chỉ được chọn tối đa " + round.getMaxPreferences() + " nguyện vọng"
         );
         check(
             preferences.stream().map(InternshipPreference::getPosition).distinct().count() == preferences.size(),
-            "A position can be chosen only once"
+            "Mỗi vị trí chỉ được chọn một lần"
         );
         for (InternshipPreference preference : preferences) {
             InternshipPosition position = preference.getPosition();
             check(
                 position.isPublished() && position.getRound().getId().equals(round.getId()),
-                "Position " + position.getId() + " is not available in this round"
+                "Vị trí " + position.getId() + " không thuộc đợt này"
             );
         }
     }
 
     public void validateAttachment(FileData file) {
-        check(file.content().length > 0, "File '" + file.originalName() + "' is empty");
-        check(ATTACHMENT_TYPES.contains(file.contentType()), "Attachments must be PDF, DOCX, PNG or JPEG files");
+        check(file.content().length > 0, "Tệp '" + file.originalName() + "' không có nội dung");
+        check(ATTACHMENT_TYPES.contains(file.contentType()), "Chỉ nhận tệp PDF, DOCX, PNG hoặc JPEG");
     }
 
     /// Rejects an operation without a deadline or after it.
     public void checkDeadline(Optional<Instant> deadline, Instant now) {
-        check(deadline.isPresent(), "This operation is not open to you");
-        check(!now.isAfter(deadline.get()), "The deadline has passed");
+        check(deadline.isPresent(), "Bạn chưa thể thực hiện thao tác này");
+        check(!now.isAfter(deadline.get()), "Đã quá hạn");
     }
 
     private static void check(boolean condition, String message) {

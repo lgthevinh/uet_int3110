@@ -4,14 +4,20 @@ import { InternshipRegistrationBoundary } from '../boundary/InternshipRegistrati
 import { ApplicationForm } from '../components/ApplicationForm';
 import { SupplementForm } from '../components/SupplementForm';
 
-const TIME = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const TIME = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 const STATUS_NAMES = {
-  SUBMITTED: 'Submitted',
-  UNDER_REVIEW: 'Under review',
-  SUPPLEMENT_REQUIRED: 'Supplement required',
-  NEEDS_ARRANGEMENT: 'Needs arrangement',
-  PROCESSED: 'Processed',
+  SUBMITTED: 'Đã nộp',
+  UNDER_REVIEW: 'Đang xét duyệt',
+  SUPPLEMENT_REQUIRED: 'Cần bổ sung',
+  NEEDS_ARRANGEMENT: 'Cần bố trí',
+  PROCESSED: 'Đã xử lý',
 };
 
 export function InternshipRegistrationPage() {
@@ -41,14 +47,14 @@ export function InternshipRegistrationPage() {
   return (
     rounds && (
       <section className="narrow">
-        <h2>Choose an internship round</h2>
-        {rounds.length === 0 && <p>No internship rounds</p>}
+        <h2>Chọn đợt thực tập</h2>
+        {rounds.length === 0 && <p>Chưa có đợt thực tập</p>}
         <ul className="rounds">
           {rounds.map((item) => (
             <li key={item.roundId}>
               <a href={`#${item.roundId}`}>
                 <strong>{item.roundName}</strong>
-                <span>{isOpen(item) ? `Open until ${formatTime(item.registrationDeadline!)}` : 'Closed'}</span>
+                <span>{isOpen(item) ? `Mở đến ${formatTime(item.registrationDeadline!)}` : 'Đã đóng'}</span>
               </a>
             </li>
           ))}
@@ -76,19 +82,19 @@ function RoundView({ round }: { round: RoundDetails }) {
   return (
     <>
       <section className="round">
-        <a href="#">All rounds</a>
+        <a href="#">Tất cả đợt</a>
         <h2>{round.roundName}</h2>
         <p>{round.planContent}</p>
         <dl>
           {round.registrationDeadline && (
             <div>
-              <dt>Deadline</dt>
+              <dt>Hạn đăng ký</dt>
               <dd>{formatTime(round.registrationDeadline)}</dd>
             </div>
           )}
           <div>
-            <dt>Preferences</dt>
-            <dd>{round.maxPreferences === null ? 'No limit' : `Up to ${round.maxPreferences}`}</dd>
+            <dt>Nguyện vọng</dt>
+            <dd>{round.maxPreferences === null ? 'Không giới hạn' : `Tối đa ${round.maxPreferences}`}</dd>
           </div>
         </dl>
       </section>
@@ -100,18 +106,18 @@ function RoundView({ round }: { round: RoundDetails }) {
       )}
       {application && (
         <section className="status" role="status">
-          <h2>Your application</h2>
+          <h2>Hồ sơ của bạn</h2>
           <dl>
             <div>
-              <dt>Status</dt>
+              <dt>Trạng thái</dt>
               <dd>{STATUS_NAMES[application.status]}</dd>
             </div>
             <div>
-              <dt>Code</dt>
+              <dt>Mã hồ sơ</dt>
               <dd>{application.applicationCode}</dd>
             </div>
             <div>
-              <dt>Submitted</dt>
+              <dt>Thời điểm nộp</dt>
               <dd>{formatTime(application.submittedAt)}</dd>
             </div>
           </dl>
@@ -140,13 +146,13 @@ function RoundView({ round }: { round: RoundDetails }) {
           )}
           {application.note && (
             <div>
-              <h3>Note</h3>
+              <h3>Ghi chú</h3>
               <p>{application.note}</p>
             </div>
           )}
           {application.attachments.length > 0 && (
             <div>
-              <h3>Files</h3>
+              <h3>Tệp đã nộp</h3>
               <ul>
                 {application.attachments.map((attachment) => (
                   <li key={attachment.attachmentId}>{attachment.originalFilename}</li>
@@ -159,7 +165,7 @@ function RoundView({ round }: { round: RoundDetails }) {
 
       {notifications.length > 0 && (
         <section>
-          <h2>Notifications</h2>
+          <h2>Thông báo</h2>
           <ul className="list">
             {notifications.map((notification) => (
               <li key={notification.notificationId}>
@@ -170,7 +176,7 @@ function RoundView({ round }: { round: RoundDetails }) {
                 </div>
                 {application?.status === 'SUPPLEMENT_REQUIRED' &&
                   notification.applicationId === application.applicationId &&
-                  !supplementing && <button onClick={() => setSupplementing(true)}>Send supplement</button>}
+                  !supplementing && <button onClick={() => setSupplementing(true)}>Bổ sung hồ sơ</button>}
               </li>
             ))}
           </ul>

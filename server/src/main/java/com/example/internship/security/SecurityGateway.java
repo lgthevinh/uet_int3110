@@ -136,7 +136,7 @@ class SecurityGateway {
                 Credentials credentials = jsonMapper.readValue(request.getInputStream(), Credentials.class);
                 return credentials == null ? new Credentials(null, null) : credentials;
             } catch (JacksonException e) {
-                throw new IllegalArgumentException("The credentials are malformed");
+                throw new IllegalArgumentException("Thông tin đăng nhập không hợp lệ");
             }
         }
     }

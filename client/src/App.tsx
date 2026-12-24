@@ -5,8 +5,8 @@ import { InternshipRegistrationPage } from './pages/InternshipRegistrationPage';
 import { LoginPage } from './pages/LoginPage';
 
 const ROLE_NAMES = {
-  ACADEMIC_SUPERVISOR: 'Academic supervisor',
-  INTERNSHIP_COORDINATOR: 'Internship coordinator',
+  ACADEMIC_SUPERVISOR: 'Giảng viên hướng dẫn',
+  INTERNSHIP_COORDINATOR: 'Cán bộ phụ trách',
 };
 
 export function App() {
@@ -39,9 +39,9 @@ export function App() {
   return (
     <>
       <header className="topbar">
-        <h1>Internship registration</h1>
+        <h1>Đăng ký thực tập</h1>
         <span>{account.username}</span>
-        <button onClick={logout}>Sign out</button>
+        <button onClick={logout}>Đăng xuất</button>
       </header>
       <main>
         {error && (

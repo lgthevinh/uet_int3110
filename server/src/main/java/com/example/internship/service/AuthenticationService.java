@@ -29,12 +29,12 @@ public class AuthenticationService {
         // Same message for unknown username and wrong password, so the response does not reveal which accounts exist.
         Account account = userDB
             .findByLogin(credentials.username())
-            .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+            .orElseThrow(() -> new BadCredentialsException("Sai tên đăng nhập hoặc mật khẩu"));
         if (!passwordEncoder.matches(credentials.password(), account.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid username or password");
+            throw new BadCredentialsException("Sai tên đăng nhập hoặc mật khẩu");
         }
         if (!account.isActive()) {
-            throw new DisabledException("Account is " + account.getStatus().name().toLowerCase());
+            throw new DisabledException("Tài khoản đã bị khóa hoặc ngừng hoạt động");
         }
 
         var principal = new AccountPrincipal(account.getId(), account.getUsername(), account.getRole());

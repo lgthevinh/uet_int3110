@@ -24,7 +24,7 @@ public class FileStorageService implements IFileStorageService {
     @Override
     public FileMetadata store(FileData file) throws IOException {
         if (file.content() == null || file.content().length == 0) {
-            throw new IllegalArgumentException("File '" + file.originalName() + "' is empty");
+            throw new IllegalArgumentException("Tệp '" + file.originalName() + "' không có nội dung");
         }
         String storageKey = UUID.randomUUID().toString();
         Path path = resolvePath(storageKey);

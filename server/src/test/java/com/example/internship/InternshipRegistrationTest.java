@@ -117,28 +117,20 @@ class InternshipRegistrationTest extends ApiTest {
     void studentRegistersASelfFoundOrganization() {
         Client student = newStudent();
         student.upload(APPLICATIONS, "application", Map.of("roundId", roundId, "mode", "SELF_FOUND")).expect(400);
+        var organization = Map.of(
+            "orgName",
+            "Lab",
+            "position",
+            "Tester",
+            "address",
+            "Ha Noi",
+            "contact",
+            "lab@university.example"
+        );
+        var application = Map.of("roundId", roundId, "mode", "SELF_FOUND", "selfFound", organization);
+        student.upload(APPLICATIONS, "application", application).expect(400);
         long applicationId = student
-            .upload(
-                APPLICATIONS,
-                "application",
-                Map.of(
-                    "roundId",
-                    roundId,
-                    "mode",
-                    "SELF_FOUND",
-                    "selfFound",
-                    Map.of(
-                        "orgName",
-                        "Lab",
-                        "position",
-                        "Tester",
-                        "address",
-                        "Ha Noi",
-                        "contact",
-                        "lab@university.example"
-                    )
-                )
-            )
+            .upload(APPLICATIONS, "application", application, pdf("files", "acceptance.pdf"))
             .expect(201)
             .id("applicationId");
         Response found = student.get("/api/student/rounds/" + roundId + "/application").expect(200);

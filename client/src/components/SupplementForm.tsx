@@ -29,15 +29,15 @@ export function SupplementForm({ applicationId, onSubmitted, onCancel }: Props) 
 
   return (
     <form className="application narrow" onSubmit={submit}>
-      <h2>Supplement</h2>
+      <h2>Bổ sung hồ sơ</h2>
       <label>
-        Note
+        Ghi chú
         <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
-      <FilePicker files={files} onChange={setFiles} />
+      <FilePicker label="Tài liệu bổ sung" files={files} onChange={setFiles} />
       <label className="check">
         <input type="checkbox" checked={changing} onChange={(e) => setChanging(e.target.checked)} />
-        Change organization
+        Thay đổi đơn vị tự liên hệ
       </label>
       {changing && <SelfFoundFields value={selfFound} onChange={setSelfFound} />}
       {error && (
@@ -47,10 +47,10 @@ export function SupplementForm({ applicationId, onSubmitted, onCancel }: Props) 
       )}
       <div className="actions">
         <button className="primary" disabled={busy}>
-          Send
+          Gửi
         </button>
         <button type="button" onClick={onCancel} disabled={busy}>
-          Cancel
+          Hủy
         </button>
       </div>
     </form>

@@ -24,11 +24,11 @@ export function LoginPage({ initialError, onLogin }: Props) {
 
   return (
     <div className="login">
-      <h1>Internship registration</h1>
+      <h1>Đăng ký thực tập</h1>
       <form onSubmit={signIn}>
-        <h2>Sign in</h2>
+        <h2>Đăng nhập</h2>
         <label>
-          Username
+          Tên đăng nhập
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -38,7 +38,7 @@ export function LoginPage({ initialError, onLogin }: Props) {
           />
         </label>
         <label>
-          Password
+          Mật khẩu
           <input
             type="password"
             value={password}
@@ -53,7 +53,7 @@ export function LoginPage({ initialError, onLogin }: Props) {
           </p>
         )}
         <button className="primary" disabled={busy}>
-          Sign in
+          Đăng nhập
         </button>
       </form>
     </div>

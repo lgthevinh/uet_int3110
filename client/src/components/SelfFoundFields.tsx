@@ -3,10 +3,10 @@ import type { SelfFoundData } from '../api/types';
 export const EMPTY_SELF_FOUND: SelfFoundData = { orgName: '', position: '', address: '', contact: '' };
 
 const FIELDS: { name: keyof SelfFoundData; label: string; maxLength: number }[] = [
-  { name: 'orgName', label: 'Organization', maxLength: 200 },
-  { name: 'position', label: 'Position', maxLength: 160 },
-  { name: 'address', label: 'Address', maxLength: 300 },
-  { name: 'contact', label: 'Contact', maxLength: 255 },
+  { name: 'orgName', label: 'Tên đơn vị', maxLength: 200 },
+  { name: 'position', label: 'Vị trí thực tập', maxLength: 160 },
+  { name: 'address', label: 'Địa chỉ', maxLength: 300 },
+  { name: 'contact', label: 'Thông tin liên hệ', maxLength: 255 },
 ];
 
 interface Props {

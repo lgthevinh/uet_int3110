@@ -109,7 +109,7 @@ public class InternshipApplication {
 
     public void requestSupplement(String note, InternshipCoordinator reviewer, Instant at) {
         if (status != ApplicationStatus.SUBMITTED && status != ApplicationStatus.UNDER_REVIEW) {
-            throw new BusinessRuleException("A supplement cannot be requested for a " + status + " application");
+            throw new BusinessRuleException("Không thể yêu cầu bổ sung ở trạng thái hiện tại");
         }
         status = ApplicationStatus.SUPPLEMENT_REQUIRED;
         supplementNote = note;
@@ -119,11 +119,11 @@ public class InternshipApplication {
 
     public void submitSupplement(SupplementData data, Instant at) {
         if (status != ApplicationStatus.SUPPLEMENT_REQUIRED) {
-            throw new BusinessRuleException("No supplement has been requested");
+            throw new BusinessRuleException("Hồ sơ không có yêu cầu bổ sung");
         }
         if (data.changes() != null) {
             if (!isSelfFound()) {
-                throw new BusinessRuleException("Only self-found applications can change the organization");
+                throw new BusinessRuleException("Chỉ hồ sơ tự liên hệ mới được thay đổi đơn vị");
             }
             changeSelfFound(data.changes());
         }

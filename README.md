@@ -51,7 +51,7 @@ Every account uses the password `password123`.
 | `24020004` | Student with a locked account |
 | `supervisor1`, `coordinator1` | Staff accounts for the login use case |
 
-"Internship round 2 - 2026/2027" is open for registration and has id 1. "Internship round 1 - 2026/2027" is closed and has id 2.
+"Đợt thực tập 2 - 2026/2027" is open for registration and has id 1. "Đợt thực tập 1 - 2026/2027" is closed and has id 2.
 
 ## API
 

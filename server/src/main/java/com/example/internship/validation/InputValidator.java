@@ -29,7 +29,7 @@ public class InputValidator {
     public FileData toFileData(MultipartFile file) throws IOException {
         String name = file.getOriginalFilename();
         if (name == null || name.isBlank() || name.length() > 255) {
-            throw new IllegalArgumentException("The file name is missing or too long");
+            throw new IllegalArgumentException("Tên tệp bị thiếu hoặc quá dài");
         }
         return new FileData(name, file.getContentType(), file.getBytes());
     }

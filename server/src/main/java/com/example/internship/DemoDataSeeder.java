@@ -48,33 +48,33 @@ class DemoDataSeeder implements CommandLineRunner {
             return;
         }
         String hash = passwordEncoder.encode(DEMO_PASSWORD);
-        student(hash, "24020001", "Nguyen Van A", "K69", AccountStatus.ACTIVE);
-        Student registered = student(hash, "24020002", "Tran Thi B", "K69", AccountStatus.ACTIVE);
-        student(hash, "22020003", "Le Van C", "K67", AccountStatus.ACTIVE);
-        student(hash, "24020004", "Do Thi F", "K69", AccountStatus.LOCKED);
+        student(hash, "24020001", "Nguyễn Văn A", "K69", AccountStatus.ACTIVE);
+        Student registered = student(hash, "24020002", "Trần Thị B", "K69", AccountStatus.ACTIVE);
+        student(hash, "22020003", "Lê Văn C", "K67", AccountStatus.ACTIVE);
+        student(hash, "24020004", "Đỗ Thị F", "K69", AccountStatus.LOCKED);
         account(hash, "supervisor1", AccountRole.ACADEMIC_SUPERVISOR, AccountStatus.ACTIVE);
         var coordinator = persist(
             new InternshipCoordinator(
                 account(hash, "coordinator1", AccountRole.INTERNSHIP_COORDINATOR, AccountStatus.ACTIVE),
                 "CB001",
-                "Vu Thi G",
-                "Faculty of Information Technology",
+                "Vũ Thị G",
+                "Khoa Công nghệ Thông tin",
                 null
             )
         );
 
         HostOrganization alpha = persist(
-            new Company("ORG-ALPHA", "Alpha Software JSC", "Ha Noi", "hr@alpha.example", true, "0100000001")
+            new Company("ORG-ALPHA", "Công ty CP Phần mềm Alpha", "Hà Nội", "hr@alpha.example", true, "0100000001")
         );
         HostOrganization beta = persist(
-            new Company("ORG-BETA", "Beta Data Co., Ltd", "Ha Noi", "hr@beta.example", true, "0100000002")
+            new Company("ORG-BETA", "Công ty TNHH Dữ liệu Beta", "Hà Nội", "hr@beta.example", true, "0100000002")
         );
         HostOrganization lab = persist(
             new HostOrganization(
                 "ORG-LAB",
-                "University Software Lab",
+                "Phòng thí nghiệm Phần mềm",
                 OrgType.UNIVERSITY_UNIT,
-                "Ha Noi",
+                "Hà Nội",
                 "lab@university.example",
                 true
             )
@@ -84,8 +84,8 @@ class DemoDataSeeder implements CommandLineRunner {
         LocalDate today = LocalDate.now();
         InternshipRound open = round(
             "TTCN-HK2-2026",
-            "Internship round 2 - 2026/2027",
-            "Semester 2",
+            "Đợt thực tập 2 - 2026/2027",
+            "Học kỳ 2",
             today.plusDays(45),
             RoundStatus.REGISTRATION_OPEN,
             coordinator
@@ -95,26 +95,34 @@ class DemoDataSeeder implements CommandLineRunner {
             open,
             alpha,
             "POS-001",
-            "Backend Developer Intern",
-            "Java and Spring Boot services",
+            "Thực tập sinh Backend",
+            "Phát triển dịch vụ với Java và Spring Boot",
             5,
             true
         );
-        position(open, alpha, "POS-002", "QA Intern", "Manual and automated testing", 3, true);
-        position(open, beta, "POS-003", "Data Engineer Intern", "ETL pipelines with Python", 2, true);
-        position(open, lab, "POS-004", "Frontend Developer Intern", "React web applications", null, true);
-        position(open, lab, "POS-005", "Mobile Developer Intern", "Android applications", 2, false);
+        position(open, alpha, "POS-002", "Thực tập sinh Kiểm thử", "Kiểm thử thủ công và tự động", 3, true);
+        position(open, beta, "POS-003", "Thực tập sinh Kỹ sư dữ liệu", "Xây dựng luồng ETL với Python", 2, true);
+        position(open, lab, "POS-004", "Thực tập sinh Frontend", "Phát triển ứng dụng web với React", null, true);
+        position(open, lab, "POS-005", "Thực tập sinh Mobile", "Phát triển ứng dụng Android", 2, false);
 
         InternshipRound closed = round(
             "TTCN-HK1-2026",
-            "Internship round 1 - 2026/2027",
-            "Semester 1",
+            "Đợt thực tập 1 - 2026/2027",
+            "Học kỳ 1",
             today.minusDays(20),
             RoundStatus.IN_PROGRESS,
             coordinator
         );
         plan(closed, now.minus(days(60)), now.minus(days(30)));
-        position(closed, alpha, "POS-006", "Backend Developer Intern", "Java and Spring Boot services", 5, true);
+        position(
+            closed,
+            alpha,
+            "POS-006",
+            "Thực tập sinh Backend",
+            "Phát triển dịch vụ với Java và Spring Boot",
+            5,
+            true
+        );
 
         applicationToSupplement(registered, open, backend, coordinator, now);
     }
@@ -129,7 +137,7 @@ class DemoDataSeeder implements CommandLineRunner {
         var application = new InternshipApplication(student, round, RegistrationMode.PREFERENCE, null, null);
         application.addPreference(position, 1);
         application.submit(now.minus(days(2)));
-        String request = "Please attach your transcript.";
+        String request = "Vui lòng nộp bổ sung bảng điểm.";
         application.requestSupplement(request, coordinator, now);
         registrationDB.save(application);
         internshipRecordDB.ensureRecord(application.getId());
@@ -140,7 +148,7 @@ class DemoDataSeeder implements CommandLineRunner {
                 with notification as (
                     insert into internship_notification (round_id, application_id, batch_key, notification_code,
                         title, content, notification_type, target_scope, created_by, published_at)
-                    values (:round, :application, 'DEMO', 'NTF-DEMO', 'Supplement required', :content,
+                    values (:round, :application, 'DEMO', 'NTF-DEMO', 'Yêu cầu bổ sung hồ sơ', :content,
                         'SUPPLEMENT_REQUEST', 'INDIVIDUAL', :sender, :now)
                     returning id, batch_key)
                 insert into notification_recipient (notification_id, account_id, batch_key)
@@ -162,7 +170,7 @@ class DemoDataSeeder implements CommandLineRunner {
                 code,
                 fullName,
                 cohort,
-                "Information Technology",
+                "Công nghệ Thông tin",
                 null
             )
         );
@@ -188,8 +196,8 @@ class DemoDataSeeder implements CommandLineRunner {
     private void plan(InternshipRound round, Instant openAt, Instant deadline) {
         var plan = new InternshipPlan(round, "PLN-" + round.getRoundCode());
         plan.configure(
-            "Plan of " + round.getRoundName(),
-            "Register by the deadline; the internship lasts 8 weeks and ends with a final report.",
+            "Kế hoạch " + round.getRoundName(),
+            "Đăng ký trước hạn. Thời gian thực tập 8 tuần, kết thúc bằng báo cáo cuối kỳ.",
             8,
             openAt,
             deadline,
@@ -211,7 +219,7 @@ class DemoDataSeeder implements CommandLineRunner {
         boolean published
     ) {
         var position = new InternshipPosition(round, organization, code, capacity);
-        position.describe(title, "Software", "Ha Noi", description, null, organization.getContactInfo());
+        position.describe(title, "Phần mềm", "Hà Nội", description, null, organization.getContactInfo());
         if (published) {
             position.publish();
         }
